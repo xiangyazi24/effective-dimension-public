@@ -412,7 +412,7 @@ papers' main results.
 
 The library is archived on Zenodo: [doi:10.5281/zenodo.24908365](https://doi.org/10.5281/zenodo.24908365)
 (this DOI always resolves to the latest release; version 1.0.0 is
-[doi:10.5281/zenodo.24908366](https://doi.org/10.5281/zenodo.24908366)). `CITATION.cff` gives the citation
+[doi:10.5281/zenodo.24908366](https://doi.org/10.5281/zenodo.24908366)). [CITATION.cff](CITATION.cff) gives the citation
 metadata.
 
 ## License
