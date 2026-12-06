@@ -1,5 +1,5 @@
 {
- "source_commit": "8d8b32516bc9d1fbad02348e6ef39bd4e50eb8fe",
+ "source_commit": "ad8b504284623394e46e9ff53ee8519fde4d07b3",
  "source_dirty_tracked": false,
  "root_module": "EffectiveDimension",
  "lean_files": 1763,
@@ -1783,7 +1783,9 @@
  },
  "dangling_references": [],
  "public_doc_names_without_declaration": {
-  "README.md": [],
+  "README.md": [
+   "CITATION.cff"
+  ],
   "ERRATA.md": []
  },
  "files": [

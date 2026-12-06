@@ -10,6 +10,7 @@ authors:
   - given-names: Xiang
     family-names: Huang
     affiliation: University of Illinois Springfield
+doi: 10.5281/zenodo.24908365
 repository-code: https://github.com/xiangyazi24/effective-dimension-public
 license: Apache-2.0
 version: 1.0.0

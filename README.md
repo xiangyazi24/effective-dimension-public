@@ -1,5 +1,7 @@
 # Effective Dimension and the Point-to-Set Principle in Lean 4
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24908365.svg)](https://doi.org/10.5281/zenodo.24908365)
+
 A Lean 4 formalization of effective (algorithmic) dimension and of the point-to-set principle, together with
 the results in fractal geometry that have been proved with them. The library formalizes:
 
@@ -405,6 +407,13 @@ papers' main results.
 - Fiedler-Stull (2408.00889), Theorem 40: "universal" should read "weakly universal", as the paper says in Theorem 4,
   Corollary 41 and Section 6. The weak form is proved; one common pin is proved except for targets of dimension at
   most one and pin sets that are countable unions of Borel sets of smaller dimension.
+
+## Citing
+
+The library is archived on Zenodo: [doi:10.5281/zenodo.24908365](https://doi.org/10.5281/zenodo.24908365)
+(this DOI always resolves to the latest release; version 1.0.0 is
+[doi:10.5281/zenodo.24908366](https://doi.org/10.5281/zenodo.24908366)). `CITATION.cff` gives the citation
+metadata.
 
 ## License
 
