@@ -1,0 +1,11 @@
+{
+  "title": "Effective Dimension and the Point-to-Set Principle in Lean 4",
+  "upload_type": "software",
+  "description": "<p>A Lean 4 and Mathlib formalization of effective (algorithmic) dimension, the point-to-set principle, and their applications in fractal geometry. It covers 23 papers, ten of them audited statement by statement; every printed statement found false as printed has a Lean counterexample and a repaired theorem. The library contains no sorry and depends only on the standard axioms (propext, Classical.choice, Quot.sound). README.md lists the coverage by paper and ERRATA.md the errata.</p>",
+  "creators": [
+    {"name": "Huang, Xiang", "affiliation": "University of Illinois Springfield"}
+  ],
+  "license": "Apache-2.0",
+  "version": "1.0.0",
+  "keywords": ["Lean 4", "Mathlib", "formalization", "effective dimension", "Kolmogorov complexity", "point-to-set principle", "fractal geometry"]
+}

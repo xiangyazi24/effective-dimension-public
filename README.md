@@ -25,13 +25,13 @@ below points to it.
 
 ## At a glance
 
-- 1,735 Lean modules, about 482,000 lines, all imported by the default target `EffectiveDimension`.
+- 1,762 Lean modules, about 487,000 lines, all imported by the default target `EffectiveDimension`.
 - 23 papers covered (the tables below). Ten foundational papers are audited statement by statement; the later
   papers are covered for their main results and the lemmas those results use.
 - No `sorry`, no new axioms, no `native_decide`, no raised `maxHeartbeats` or `maxRecDepth`, and no compiler or
   linter warnings. Every theorem depends only on the standard axioms propext, Classical.choice and
   Quot.sound.
-- About sixty-five printed statements turned out to be false as printed. For each one the library contains a
+- About seventy printed statements turned out to be false as printed. For each one the library contains a
   counterexample in Lean and a repaired statement proved in Lean. [`ERRATA.md`](ERRATA.md) records every case,
   together with proof gaps, unstated hypotheses and misprints, and an index of the Lean declarations involved.
 
@@ -90,7 +90,7 @@ lake build           # build the default target EffectiveDimension
 ```
 
 The default target `EffectiveDimension` (the file `EffectiveDimension.lean`) imports every module of the
-library. A full build compiles over 1,700 modules: with the Mathlib cache it took about 18 minutes on 12 cores,
+library. A full build compiles over 1,700 modules: with the Mathlib cache it took 18 to 35 minutes on 12 cores,
 and it needs a machine with ample memory. After a build, a single file can be checked with `lake env lean <file>`.
 
 To confirm that a theorem uses no axioms beyond the standard ones, check a file such as

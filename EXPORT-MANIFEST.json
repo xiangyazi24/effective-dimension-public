@@ -1,5 +1,5 @@
 {
- "source_commit": "98b04cee6ea4825deb2205025604a61c2e69ca10",
+ "source_commit": "8d8b32516bc9d1fbad02348e6ef39bd4e50eb8fe",
  "source_dirty_tracked": false,
  "root_module": "EffectiveDimension",
  "lean_files": 1763,
@@ -1777,7 +1777,9 @@
   "EffectiveDimension/UniformOracle/Precision.lean": "header added",
   "EffectiveDimension/UniformOracle/ShortConditionalOutputs.lean": "header added",
   "README.md": "copied from docs/public/README.md",
-  "ERRATA.md": "copied from docs/public/ERRATA.md"
+  "ERRATA.md": "copied from docs/public/ERRATA.md",
+  "CITATION.cff": "copied from docs/public/CITATION.cff",
+  ".zenodo.json": "copied from docs/public/zenodo.json"
  },
  "dangling_references": [],
  "public_doc_names_without_declaration": {
@@ -1785,6 +1787,8 @@
   "ERRATA.md": []
  },
  "files": [
+  ".zenodo.json",
+  "CITATION.cff",
   "ERRATA.md",
   "EffectiveDimension.lean",
   "EffectiveDimension/Complexity/CapitalCoverThreshold.lean",

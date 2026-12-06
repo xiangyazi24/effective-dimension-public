@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: If you use this formalization, please cite it as below.
+type: software
+title: "Effective Dimension and the Point-to-Set Principle in Lean 4"
+abstract: >-
+  A Lean 4 and Mathlib formalization of effective (algorithmic) dimension, the point-to-set
+  principle, and their applications in fractal geometry. It covers 23 papers and gives a Lean
+  counterexample and a repaired theorem for every printed statement found false as printed.
+authors:
+  - given-names: Xiang
+    family-names: Huang
+    affiliation: University of Illinois Springfield
+repository-code: https://github.com/xiangyazi24/effective-dimension-public
+license: Apache-2.0
+version: 1.0.0
+date-released: 2026-12-06
+keywords:
+  - Lean 4
+  - Mathlib
+  - formalization
+  - effective dimension
+  - Kolmogorov complexity
+  - point-to-set principle
+  - fractal geometry
