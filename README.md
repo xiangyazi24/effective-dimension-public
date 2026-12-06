@@ -1,7 +1,7 @@
-# effective-dimension
+# Effective Dimension and the Point-to-Set Principle in Lean 4
 
 A Lean 4 formalization of effective (algorithmic) dimension and of the point-to-set principle, together with
-the geometric results that have been proved with them. The library formalizes:
+the results in fractal geometry that have been proved with them. The library formalizes:
 
 - **Effective dimension.** Kolmogorov complexity of points in Euclidean space and in metric spaces at a given
   precision, relativized to oracles; the lower and strong (upper) effective dimensions `dim^A(x)` and
@@ -18,9 +18,9 @@ the geometric results that have been proved with them. The library formalizes:
   outer measures; and the incidence estimates of Orponen–Shmerkin, Ren–Wang, Orponen–Shmerkin–Wang and
   O'Regan–Shmerkin–Wang that the distance and projection theorems use.
 
-The library is stated for the papers' own printed statements. Where a printed statement is false, ill-formed
-or has a gap in its proof, the library proves a repaired statement and, where one exists, a counterexample to
-the printed form. Every such case is documented, item by item, in [`ERRATA.md`](ERRATA.md); the status column
+The library follows the statements as the papers print them. Where a printed statement is false, ill-formed
+or has a gap in its proof, the library proves a repaired statement and, when the printed form is false, a
+counterexample to it. Every such case is documented, item by item, in [`ERRATA.md`](ERRATA.md); the status column
 below points to it.
 
 ## At a glance
@@ -90,8 +90,8 @@ lake build           # build the default target EffectiveDimension
 ```
 
 The default target `EffectiveDimension` (the file `EffectiveDimension.lean`) imports every module of the
-library. A full build is large (over a thousand modules); give it a machine with ample memory. After a build,
-a single file can be checked with `lake env lean <file>`.
+library. A full build compiles over 1,700 modules: with the Mathlib cache it took about 18 minutes on 12 cores,
+and it needs a machine with ample memory. After a build, a single file can be checked with `lake env lean <file>`.
 
 To confirm that a theorem uses no axioms beyond the standard ones, check a file such as
 
