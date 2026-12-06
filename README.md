@@ -116,7 +116,6 @@ the Lean statement is authoritative. The status column uses these terms:
 - **weaker**: a statement that implies less than the printed one (stated in the row).
 - **refuted as printed**: the printed statement is false; the library contains a counterexample, and the
   repaired statement is listed separately.
-- **open**: not proved in this library.
 
 Hypotheses that the library keeps explicit, and that the paper treats implicitly, are named in the row.
 The Kolmogorov-complexity point-to-set theorems used throughout come from the dependency and are cited as
@@ -129,7 +128,7 @@ Ten foundational papers have been audited statement by statement against their t
 lemmas, propositions and corollaries). Every one of them has a counterpart in the library; 168 are proved in
 the printed form or with a documented repair, and ten are variants, weaker forms, or refuted as printed
 (listed below). The papers in the second group were added later and are covered for their headline results;
-their open items are marked in the tables.
+every item in their tables is settled (proved, repaired, or refuted as printed with a repair).
 
 ### Foundational papers
 
@@ -168,9 +167,9 @@ their open items are marked in the tables.
 | Theorem 28: effective pinned-distance bound for a point | `stullTheorem28` | proved, repaired |
 | Theorem 8: compact and analytic sets contain compact subsets of equal dimension | `StullTheorem8Compact.stull_theorem8_compact`, `stull_analytic_compactUnion_dimH` | proved, repaired |
 | Theorem 22 and Corollary 25 | `stull_pinned_theorem22`, `stull_pinned_corollary25` | proved under the printed approximate hypotheses |
-| Lemma 30 | `pinnedCompactWitness_of_frostman` | variant: a sufficiently rich oracle is chosen existentially rather than every oracle achieving the dimension |
-| Lemma 33 | `pinnedCompactWitness_of_frostman` | weaker: existential rich oracle in place of the printed fixed oracle |
-| Lemma 36 | `pinnedCircle_lowerPrecision_ae` | variant: stronger constant-deficit circle part; the fixed-oracle retention part carries a grid-domination hypothesis |
+| Lemma 30 | `stullPinned_lemmaThirty_compactOracleCounterexample`, `stullPinned_measureOracle_lemmaThirty` | refuted for a prescribed compact-cover oracle; proved if the same oracle computes the restricted Hausdorff measure |
+| Lemma 33 | `stullPinned_measureOracle_lemmaThirtyThree` | proved for the prescribed measure oracle |
+| Lemma 36 | `stullPinned_lemma36_circle`, `stullPinned_lemma36_measure` | proved with the printed coefficients 4 and 8; no extra grid hypothesis |
 | Theorem 32 (Orponen's radial projection theorem, quoted in the paper): finite-energy form | `orponen_radial_exceptional_energy` | proved |
 
 #### D. M. Stull, *Optimal oracles for point-to-set principles* (arXiv:2101.11152; STACS 2022)
@@ -185,7 +184,7 @@ their open items are marked in the tables.
 | Theorem 25 and Theorem 29 (Davies-type constructions) | `stull_theorem25_of_CH`, `exists_euclideanPlaneSet_centralProjections_null_of_CH` | proved under the continuum hypothesis, as printed |
 | Lemma 18, Theorem 22 (non-existence in every dimension), Theorems 41-43 | `exists_stullSet_withoutOptimalOracle_of_CH`, `exists_euclideanSet_withoutOptimalOracle_of_CH`, `exists_set_without_optimalOracles_of_CH`, `exists_set_optimalHausdorff_without_optimalPacking_of_CH`, `exists_set_optimalPacking_without_optimalHausdorff_of_CH` | proved under the continuum hypothesis |
 | Theorem 39: optimal packing oracles | `exists_optimalPackingOracle_of_metricOuterMeasure` | proved |
-| Corollary 16 | `exists_optimalHausdorffOracle_of_analytic_subset_sameDimension` | variant: the hypothesis of determinacy is replaced by the consequence the proof uses |
+| Corollary 16: under AD every set `E ⊆ ℝⁿ` has optimal Hausdorff oracles | `exists_optimalHausdorffOracle_of_analytic_subset_sameDimension`; `stull_corollary16_empty_obstruction`; `stull_corollary16` | refuted as printed at `E = ∅`. AD contradicts the axiom of choice built into Lean, so the printed corollary cannot be stated faithfully; the content provable with choice (sets with an analytic subset of the same dimension) is proved, and the AD argument for nonempty sets is formalized under an explicit determinacy hypothesis that is refutable in Lean (see ERRATA 7.1) |
 
 #### N. Lutz, *Fractal intersections and products via algorithmic dimension* (arXiv:1612.01659; MFCS 2017)
 
@@ -195,8 +194,8 @@ their open items are marked in the tables.
 | Theorem 9: packing dimension of translated intersections | `euclideanIntersection_metricPacking_ae` | proved |
 | Theorem 2: packing dimension as a product gain | `euclideanPackingDimension_eq_iSup_productGain` | proved |
 | Theorems 3, 10: product inequalities | `euclideanProduct_dimension_lower`, `euclideanProduct_dimension_chain` | proved, repaired |
-| Lemma 6 | `euclideanPointOracle_le_conditionalDimension` | variant: the fixed-`n` form is open |
-| Corollary 8 | `classicalPointToSet_attained` | variant: the four-part form is open |
+| Lemma 6 | `nLutz_lemma6_finite_counterexample`, `euclideanPointOracle_le_conditionalPrecision`, `nLutz_lemma6_dimensions` | fixed-`n` precision bound refuted; proved with `O(log r)` in place of `O(log n)`; both dimension conclusions hold |
+| Corollary 8 | `nLutz_corollary8_empty`, `nLutz_corollary8` | clauses 1 and 3 proved for all sets; clauses 2 and 4 refuted for the empty set and proved for every nonempty set |
 
 #### J. H. Lutz, N. Lutz and E. Mayordomo, *Extending the reach of the point-to-set principle* (arXiv:2004.07798; Inform. and Comput. 2023)
 
@@ -250,10 +249,13 @@ The numbering follows the author manuscript; the crosswalk to the journal number
 | Theorem 1 (= 27): exceptional set of directions has dimension at most `s` | `fiedlerStullTheorem1`, `fiedlerStullTheorem27` | proved |
 | Corollary 28: universal direction sets, both cases | `fiedlerStullCorollary28_one`, `fiedlerStullCorollary28_two` | proved |
 | Theorem 2 (= 24), Theorem 5 (= 26): direction sets of small box dimension | `fiedlerStullTheoremTwentyFour`, `fiedlerStullTheoremTwentySix` | proved |
+| Lemma 18: the printed set `D_0` (Martin-Löf angles, erased blocks `(r_n, n r_n]`), lower box dimension zero, and a common direction in `D_0(A_i)` for countably many oracles | `fiedlerStull_lemma18`, with `FiedlerStullML`, `fiedlerStullD0`, `FiedlerStullD0Member` | proved as printed |
+| Lemma 19: the printed set `D_s`, lower box dimension `s`, and a common direction in `D_s(A_i)` | `fiedlerStullDs_lowerBox`, `fiedlerStull_lemma19_repaired`, `fiedlerStull_lemma19_reciprocal`, `not_fiedlerStull_lemma19_printed`, `not_fiedlerStull_lemma19_printed_twoFifths` | first sentence proved; the second sentence is false as printed unless `(1-s)/s` is an integer (ERRATA 11.9); repaired form proved |
+| Theorem 21, 24, 26, second sentences: `D_s` is universal for weakly regular sets; `D_0` is universal for AD-regular sets and Bourgain universal for analytic sets | `fiedlerStullTheoremTwentyOne_printedSet`, `fiedlerStullTheoremTwentyFour_printedSet`, `fiedlerStullTheoremTwentySix_printedSet` | proved for the printed sets |
 | Theorem 3 (= 21), Proposition 4, Proposition 6 | `fiedlerStullTheoremTwentyOne_exact`, `fiedlerStullPropositionFour_ADRegular`, `fiedlerStullPropositionSix_exact` | proved (range of the parameter repaired) |
 | Theorem 10 | `not_fiedlerStullTheoremTenPrinted`; `fiedlerStullTheoremTen_ofDimension` | refuted as printed; proved under `dim^A(x) > 1` (the hypothesis of its source) with constant 60 |
 | Lemma 15 | `fiedlerStull_lemma15_approximateProjection` | proved, repaired (the printed fine-scale term is false) |
-| Proposition 20 | `fiedlerStullPropositionTwenty_qualitative`, `fiedlerStullPropositionTwenty_slope` | variant: qualitative and slope forms; the printed coefficient of the loss term is open |
+| Proposition 20 | `fiedlerStullPropositionTwenty_printedCoefficient_counterexample`, `fiedlerStullPropositionTwenty_constant_precision`; `fiedlerStullPropositionTwenty_dimension_strip`, `fiedlerStullPropositionTwenty_qualitative`, `fiedlerStullPropositionTwenty_slope` | refuted as printed with the precision `r` in (3) (counterexample at `epsilon = 1/100`, the proposed bound `3/4`, the true lower dimension at most `1/25`); with the printed fixed index `K_s` the statement is true because the hypotheses force `alpha <= 2 epsilon`; repaired forms: the tolerance chosen after the target and the block-ratio bound |
 
 ### Later papers
 
@@ -279,7 +281,9 @@ The numbering follows the author manuscript; the crosswalk to the journal number
 | Theorem 1.4: exceptional set of orthogonal projections (Ren-Wang) | `csornyeiStull_orthogonal_exceptional` | proved |
 | Theorem 5.3: discretized analogue | `csornyeiStull_discrete_radial` | proved for sets in the unit square, as in Section 2.1 (the whole-plane grid variant is false; ERRATA 13.6) |
 | Theorems 1.1, 1.2 (Orponen–Shmerkin–Wang; corollaries of 1.3) | `csornyeiStull_theorem11`, `csornyeiStull_theorem12` | proved (printed statements; Theorem 1.2 for a nonempty pin set, the case of a zero-dimensional pin set by the one-point radial fibre bound) |
-| Theorem 2.1 with a constant uniform in every chart; Theorems 3.5 and 3.7 for every slope | `renWangIncidence`, `lineIncidence_precision_T37` | weaker: unit chart, and slope chart only |
+| Theorem 2.1: incidence estimate for cells and tubes in the unit square, with the exponent `η` independent of the comparison constants and of the fixed coefficient | `csornyeiStull_theorem2_1`, `csornyeiStull_theorem2_1_bounded` | proved (also in every fixed bounded chart, with the same `η`) |
+| Theorem 3.5: information gain in both graph charts, any slope and intercept | `csornyeiStull_theorem3_5` | proved |
+| Theorem 3.7: fixed window `εn ≤ m ≤ n`, both orientations of the direction | `csornyeiStull_theorem3_7`, `csornyeiStull_theorem37_fixedWindow` | proved (the gain is `(Φ(t, s) − 16ε)n`; ERRATA 13.5) |
 
 #### J. B. Fiedler and D. M. Stull, *Dimension of pinned distance sets for semi-regular sets* (arXiv:2309.11701)
 
@@ -289,10 +293,13 @@ The numbering follows the author manuscript; the crosswalk to the journal number
 | Theorem 5: pinned distances between two sets | `fiedlerStullTheorem5` | proved, repaired |
 | Theorem 6, Theorem 7: full dimension of pinned distance sets | `fiedlerStullTheorem6`, `fiedlerStullTheorem7` | proved |
 | Theorem 16, Theorem 32, Corollaries 33, 34 | `fiedlerStullTheorem16`, `fiedlerStullTheorem32`, `fiedlerStullCorollary33`, `fiedlerStullCorollary34` | proved, repaired |
-| Theorem 43 | `fiedlerStullTheorem43` | proved with the margin `d_x > 1` that the proof uses; the printed form without it is open |
+| Theorem 43 | `fiedlerStullTheorem43`, `fiedlerStullDistance_of_unitIncrements`, `fiedlerStullDistance_lower_of_dimensionGap` | proved, repaired: (C1) omits `1 < d_x`, which the proof of Lemma 42 assumes and the application in Theorem 44 (Theorem 7) supplies. Without that hypothesis, proved for pins with sublinear unit-rate deficits, and in general the bound `1 - c (Dim - dim)` at every pin dimension at least one; the equality without it is proved neither in the paper nor here (ERRATA) |
 | Theorem 4: some pin has pinned distance set of packing dimension at least `(12 - sqrt 2)/(8 sqrt 2)` | `fiedlerStullTheorem4` | proved |
 | Theorem 36 | `fiedlerStullTheorem36` | proved (the second case of the printed proof is replaced; see ERRATA) |
-| Theorem 37 (Orponen-type form) | none | open at printed strength |
+| Theorem 37 (Orponen-type form) | `fs2309_theorem37_no_exceptional_set`, `fs2309_theorem37_absoluteContinuity`, `fiedlerStullTheorem37` | refuted as printed: exteriority alone does not imply positivity; absolute continuity holds as printed, and both conclusions hold off the same exceptional set (ERRATA 9.15) |
+| Observation 12: `Δ_x E` is effectively compact relative to `(A, x)`; equation (9): lower bound on the complexity of the distance over a good partition | `fiedlerStull2309_observation12`, `fiedlerStull2309_equation9` | proved |
+| Lemma 15 | `fs2309_lemma15`, `fs2309_lemma15_logarithmic` | proved with the constant of `O(log r)` depending on the fixed `A`, `x`, `epsilon` (the printed order); the eventual form has the absolute coefficient 13 on `log r`, with only the onset depending on `A`, `x`, `epsilon` |
+| Display (28) in the proof of Theorem 32 | `fiedlerStull2309_equation28`, `fiedlerStull2309_equation28_capped`, `fiedlerStull2309_equation28_uncapped_obstruction` | proved with the exact rate `min{1, ρ}` and with the printed rate for an existential yellow length; the uncapped bound is impossible for a prescribed yellow length when `ρ > 1` (ERRATA 9.16) |
 
 #### J. B. Fiedler and D. M. Stull, *Pinned distances of planar sets with low dimension* (arXiv:2408.00889)
 
@@ -302,7 +309,9 @@ The numbering follows the author manuscript; the crosswalk to the journal number
 | Theorem 4, Corollary 5, Theorem 6: sets with equal Hausdorff and packing dimension, Ahlfors-David regular sets | `fiedlerStull2408Theorem4`, `fiedlerStull2408Corollary5`, `fiedlerStull2408Theorem6` | proved |
 | Theorem 11 | `fiedlerStull2408_theorem11` | proved with an added hypothesis `r <= M t` (the printed statement is false without it) |
 | Theorems 31, 35, 39, 43, 44 | `fiedlerStull2408Theorem31`, `fiedlerStull2408Theorem35`, `fiedlerStull2408Theorem39`, `fiedlerStull2408Theorem43`, `fiedlerStull2408Theorem44` | proved (Theorems 39 and 44 repaired) |
-| Theorem 40 and Corollary 41: weakly regular sets are weakly universal for pinned distances | `fiedlerStull2408Theorem40`, `fiedlerStull2408Corollary41`, `fiedlerStull2408Theorem40_pin` | weaker: the supremum form is proved; one pin that works for all exponents (as printed) is open |
+| Theorem 40 and Corollary 41: weakly regular sets are weakly universal for pinned distances | `fiedlerStull2408Theorem40`, `fiedlerStull2408Corollary41`, `fiedlerStull2408Theorem40_pin` | proved, repaired: the printed word "universal" should read "weakly universal", as in Theorem 4, Corollary 41 and the opening of Section 6 ("if `Y` has dimension at most 1, we can only achieve weak universality"); that supremum form is what the proof gives and is proved. The single-pin form (display (4)) is a strengthening the paper does not prove; here one pin is proved when `dim_H Y = 0` or `dim_H Y > 1` (`dimH_pinnedDistanceSet_eq_of_dimH_eq_zero`, `fiedlerStull2408_commonPin_of_one_lt`), and when the pin set is not covered by countably many Borel subsets of smaller dimension, e.g. `H^d(X) > 0`, or contains a weakly regular Borel piece of positive measure in its dimension (`fiedlerStull2408_commonPin_of_noCover`, `fiedlerStull2408_commonPin_of_hausdorffPos`, `fiedlerStull2408_commonPin_of_subset_hausdorffPos`); so either one pin exists or `0 < dim_H Y ≤ 1` and `X` is such a countable union (`fiedlerStull2408Theorem40_commonPin_or_cover`); the bad pins lie in a countable union of Borel subsets of dimension `< dim_H X` and are `H^d`-null (`fiedlerStull2408_badPinCover`, `fiedlerStull2408_badPins_hausdorffNull`) |
+| Lemma 16 with independent centres for the projection scalar, the direction and the point; Lemma 27 and display (19) for the real partition | `fiedlerStull2408_lemma16_separateCentres`, `fiedlerStull2408_lemma27_real`, `fiedlerStull2408_equation19` | proved |
+| Lemma 20 | `fiedlerStull_lemma20`, `pinnedRecovery_logarithmic_cost` | proved with the constant of `O(log r)` depending on the fixed `B`, `x`, `epsilon` (the printed order); the eventual form has the coefficient `13/sigma` on `log r`, with only the onset depending on `B`, `x`, `epsilon` |
 
 #### K. Ren and H. Wang, *Furstenberg sets estimate in the plane* (arXiv:2308.08819)
 
@@ -365,10 +374,13 @@ The numbering follows the author manuscript; the crosswalk to the journal number
 #### Lines and spectra
 
 Both papers were compared statement by statement with their texts. Every labelled item has a Lean declaration of the
-printed statement, a stronger one, or a repaired one with an errata entry (sections 21 and 22), with this exception:
-Propositions 17, 18 and Lemma 19 of the second paper hold for the raw reciprocal construction only when `a > 1`, and for a
-normalized construction in general (ERRATA 22.3, 22.5). Lemma 7 of both papers is `lutzStull1612_lemma7`, the printed
-statement with rounded-up precisions (it follows from the version with an arbitrary finite advice string,
+printed statement, a stronger one, or a repaired one with an errata entry (sections 21 and 22). Two printed items of the
+second paper are false: Proposition 18 and Lemma 19 conclude a rate bound at every precision of a stage from one near-target
+precision, but the construction may take any word with that near-target property, and the all-zero word violates both bounds
+for lines with slope in `(0, 1)` and in `(1, 2)` (`stull2102_proposition18_lemma19_false`; ERRATA 22.3). Proposition 17 holds
+for every admissible choice (`stull2102_proposition17_of_construction`). The rate bounds hold when the word is selected by the
+crossing rate: for the normalized construction in general, and for the raw reciprocal construction when `a > 1`.
+Lemma 7 of both papers is `lutzStull1612_lemma7`, the printed statement with rounded-up precisions (it follows from the version with an arbitrary finite advice string,
 `lineAlternative_complexity_with_advice`), and Observation A.5 of the first paper is `lutzStull1612_observationA5`, the printed
 quotient estimate with its domain `r >= t + |x| + 2` (it follows from `lineIntersection_perturbation_separated`).
 
@@ -378,22 +390,21 @@ quotient estimate with its domain `r >= t + |x| + 2` (it follows from `lineInter
 | the same paper: generalized Furstenberg sets have Hausdorff dimension at least the stated bound | `generalizedFurstenberg_dimH_lower` | proved |
 | D. M. Stull, *The dimension spectrum conjecture for planar lines* (ICALP 2022; J. London Math. Soc.), Theorem 9: lines with `dim(a, b) <= 1` | `lowDimension_lineSpectrum` | proved |
 | the same paper, Theorem 14: lines with `dim(a, b) > 1` | `highDimension_lineSpectrum` | proved |
+| the same paper, Propositions 17, 18 and Lemma 19 (the construction for lines with `dim(a, b) > 1`) | `stull2102_proposition17_of_construction`, `stull2102_proposition18_lemma19_false`, `stull2102_gapped_line_normalized_repair` | Proposition 17 proved for every admissible choice of words; Proposition 18 and Lemma 19 false as printed (slopes in `(0,1)` and `(1,2)`), proved for the crossing-rate selection (ERRATA 22.3) |
 | the same paper, the spectrum interval `[min(dim(a,b),1), min(dim(a,b),1) + 1]` | `lineSpectrum_contains_unit_interval` | proved |
 
-## Open items, in one list
+## Two printed statements stronger than their proofs
 
-- Fiedler-Stull (2309.11701): Theorem 37 at printed strength;
-  Theorem 43 without the margin `d_x > 1` (proved for pins with sublinear unit-rate deficits, including regular pins of
-  dimension one); Lemma 15 with a logarithmic coefficient independent of `ε`.
-- Fiedler-Stull (2408.00889): Theorem 40 with a single pin for all exponents; Lemma 20 with a constant uniform in `ε`.
-- Csörnyei-Stull: Theorem 2.1 with a uniform constant on every chart;
-  Theorems 3.5 and 3.7 for every slope.
-- Stull (pinned distances): the fixed-oracle forms of Lemmas 30, 33, 36. N. Lutz: the fixed-`n` form of Lemma 6
-  and the four-part form of Corollary 8. Fiedler-Stull (2411.16001): the printed coefficient in Proposition 20.
-- Stull (line spectrum): the raw reciprocal construction for slopes `a <= 1`.
-- Many proof-internal lemmas of the Fiedler-Stull papers are proved inside larger theorems and are not stated as
-  separate declarations.
-- Stull, optimal oracles, Corollary 16: the library states the consequence of determinacy that the proof uses.
+Two theorems print a stronger statement than their own proofs give. In both, the library proves what the proof gives,
+the paper's later results use only that, and the stronger printed form goes beyond the paper; neither affects the
+papers' main results.
+
+- Fiedler-Stull (2309.11701), Theorem 43: condition (C1) omits `1 < d_x`, which the proof assumes and its one
+  application, Theorem 44 (Theorem 7), supplies. Proved with it; without it, proved for unit-increment pins and
+  with the lower bound `1 - c (Dim - dim)`.
+- Fiedler-Stull (2408.00889), Theorem 40: "universal" should read "weakly universal", as the paper says in Theorem 4,
+  Corollary 41 and Section 6. The weak form is proved; one common pin is proved except for targets of dimension at
+  most one and pin sets that are countable unions of Borel sets of smaller dimension.
 
 ## License
 

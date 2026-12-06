@@ -612,6 +612,24 @@ theorem fiedlerStull2408_lemma30_selected
         B y y j i : ℝ) - ε*b
     linarith only [hK, hBudget, hSmall, hεj]
 
+/-- **Fiedler–Stull (arXiv:2408.00889v2), display (19)** and the teal property used in the
+proof of Lemma 30. On a selected teal interval `[a, b]` of a continuous profile `f`
+(`FS2408SelectedTeal`), `a ≤ b / 2`; the chord bound `f b - f s ≤ σ (b - s)` holds for every
+`s ∈ [a, b]`; and the enhanced bound
+`f b - σ (b - s) + κ (b - 2 s) ≤ f s` holds for every `s ∈ [a, b / 2]`, with
+`κ = (α - σ) σ / α`. At `s = a` the last bound is display (19). -/
+theorem fiedlerStull2408_equation19
+    {f : ℝ → ℝ} (hf : Continuous f) {σ D a b : ℝ}
+    (hκ : 0 < fs2408Kappa σ D)
+    (hsel : FS2408SelectedTeal f σ D a b) :
+    a ≤ b / 2 ∧
+      (∀ s ∈ Icc a b, f b - f s ≤ σ * (b - s)) ∧
+      (∀ s ∈ Icc a (b / 2),
+        f b - σ * (b - s) + fs2408Kappa σ D * (b - 2 * s) ≤ f s) ∧
+      f b - σ * (b - a) + fs2408Kappa σ D * (b - 2 * a) ≤ f a := by
+  obtain ⟨hhalf, hchord, henh⟩ := selected_teal_baselines hf hκ hsel
+  exact ⟨hhalf, hchord, henh, henh a ⟨le_rfl, hhalf⟩⟩
+
 end
 
 end Kolmogorov.PointToSet

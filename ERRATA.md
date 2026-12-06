@@ -222,8 +222,8 @@ These are not errors in the paper; they are points where a formal statement has 
   outputs are produced by programs within that bound; their distances to `√2` are positive, so at
   sufficiently fine precision each output misses `√2`, also with the point oracle for `√2`. The difference
   exceeds any fixed additive constant.
-- **Repair.** For `q ≤ r` and a fixed condition `y` the error is `C log₂(r+2) + c`. After division by `r`
-  it tends to zero, which gives both printed dimension comparisons.
+- **Repair.** For `q ≤ r` and a fixed condition `y` the error is `C log₂(r+2) + c`, uniformly in the output point
+  and in `q,r`. Set `q = r`; after division by `r` the error tends to zero, giving both dimension comparisons.
 - **Lean.** `nLutz_lemma6_finite_counterexample` (the diagonal counterexample for any base oracle);
   `euclideanPointOracle_le_conditionalPrecision` (the corrected bound);
   `euclideanPointOracle_le_conditionalDimension`, `euclideanPointOracle_le_conditionalUpperDimension` and
@@ -259,7 +259,7 @@ These are not errors in the paper; they are points where a formal statement has 
 - **Problem.** For the empty set and tolerance one there is no such point, so both clauses fail. Clauses (1) and (3)
   hold for the empty set under the convention that its dimensions, and the suprema over empty families in
   the extended nonnegative reals, are zero.
-- **Repair.** Assume the set is nonempty.
+- **Repair.** Require nonemptiness only in clauses (2) and (4). The attaining-oracle equalities (1) and (3) need no change.
 - **Lean.** `nLutz_corollary8_empty` (the empty-set counterexample) and `nLutz_corollary8` (the four repaired
   clauses). Proved in Lean.
 
@@ -521,12 +521,11 @@ centre directly. Proved in Lean for the inequality; the other points argued on p
   oracle, yet at every precision `r` a pin saves at least `⌊√r⌋ − 14 log₂(r+2) − C` on the critical fibre, so
   conditioning on the pin violates logarithmic retention. The construction uses a right-computably-enumerable
   parameter with incompressible prefixes, whose digits are carried by the second coordinate of the target
-  fibres.
-  Lean: `stullPinned_lemmaThirty_compactOracleCounterexample`. For an oracle that computes the measure,
-  `stullPinned_lemma36_circle` and `stullPinned_lemma36_measure` give the logarithmic coefficients 4 and 8, and
-  `stullPinned_measureOracle_lemmaThirtyThree` and `stullPinned_measureOracle_lemmaThirty` give the witness
-  conclusions; lower semicomputability of the open-ball masses relative to that oracle suffices. The
-  counterexample and these repaired forms are proved in Lean.
+  fibres. Below the critical fibre (C3) fails; the pins violating (C4) on the critical fibre form a set of
+  dimension greater than one. Thus every exceptional set allowed by the lemma misses a pin with no witness.
+  Lean: `stullPinned_lemmaThirty_compactOracleCounterexample`. The repair `stullPinned_measureOracle_lemmaThirty`
+  keeps `A` fixed and assumes uniformly `A`-lower-semicomputable masses for rational open balls of dyadic radius
+  under `𝓗^s` restricted to `E`. It gives (C1)–(C5) for all pins outside one set of dimension at most one.
 - Theorem 1 is stated for analytic `E`, and its proof uses that hypothesis: compact extraction from `dim_H E > 1`
   alone fails (a planar Bernstein set has
   dimension 2 and no uncountable compact subset).
@@ -546,6 +545,18 @@ Repair: replace the full-oracle step by the finite-precision Theorem 13 with `t 
 `pinned28Lemma31_of_projection`, using the unconditional projection estimate
 `stullProjectionUniform_allPoints`. Proved in Lean.
 
+### 6.12 Lemmas 33 and 36: the prescribed measure oracle [remark]
+
+- **Lemma 33 (p. 40).** Unlike Lemma 30, this lemma assumes `μ = 𝓗^s` restricted to `E` is computable
+  relative to the given `A`. `stullPinned_measureOracle_lemmaThirtyThree` gives `B` of dimension at most one
+  and a (C1)–(C5) witness in `E` for every pin outside `B ∪ spt μ`, with that same `A`.
+- **Lemma 36 (pp. 44–45).** For each fixed pin `x`, `stullPinned_lemma36_circle` and `stullPinned_lemma36_measure`
+  prove the printed null-set assertions with deficits `4 log₂ r` on the circle and `8 log₂ r` on `E`, respectively.
+  The retention proof derives the grid estimate from lower semicomputability of the open-ball masses; it does not
+  require computability of half-open cell masses. `PinnedBallMassLowerSemicomputable.of_computable` supplies the
+  lower cuts from uniformly computable ball masses. `stullPinned_measureDeficit_ae` even allows an arbitrary
+  second oracle in place of the join with the pin.
+
 ---
 
 ## 7. D. M. Stull, "Optimal oracles for point-to-set principles" (arXiv:2101.11152v2)
@@ -564,8 +575,27 @@ Repair: replace the full-oracle step by the finite-precision Theorem 13 with `t 
   `n = 0`, and Lemma 17 holds with both clauses.
 - **Lean.** `stull_lemma15_printed_false`, `stull_lemma17_printed_false`, `not_optimalHausdorffOracle_empty`; repaired: `stull_lemma15`, `stull_lemma17`,
   `stull_lemma17_join`. Proved in Lean.
-- **Note.** Corollary 16 as printed assumes the axiom of determinacy, which is not available in Lean; the
-  library's statement carries the consequence of AD that the proof uses.
+- **Corollary 16 under its printed hypothesis.** `IntegerGameDeterminacy` is the axiom of determinacy for games on the
+  integers, stated as a `Prop` (every payoff on a pair of integer streams is determined for the alternating game in which
+  the first player moves first); it is a hypothesis, never an axiom of the library. Under it,
+  `stull_corollary16` proves that every *nonempty* `E ⊆ ℝⁿ`, in every ambient dimension `n`, has an optimal Hausdorff
+  oracle, and `stull_corollary16_empty_obstruction` shows that the printed universal conclusion fails at `E = ∅` even with
+  the hypothesis available. The proof does not assume an analytic core. In a cover game the first player announces finite
+  batches of dyadic cylinders and the second player writes an address digit by digit; no winning strategy of the first player
+  exists when the target has positive dyadic content, so the second player's winning strategy parametrizes, continuously from
+  Baire space, a subset of positive content (`exists_positive_range_of_determinacy`). This gives compact subsets of
+  dimension above any `t < dim_H E` (`exists_compact_dimH_gt_of_determinacy`), a Borel subset of the same dimension
+  (`exists_borel_subset_dimH_eq_of_determinacy`), and then Lemma 15 with Observation 6
+  (`exists_optimalHausdorffOracle_of_analytic_subset_sameDimension`). The hypothesis contradicts the axiom of choice, as
+  the paper notes in its footnote 5. Lean's logic includes choice, so `IntegerGameDeterminacy` is refutable there and
+  `stull_corollary16` is vacuous as a Lean theorem: it records the AD argument, not a consequence for actual sets. The
+  corollary itself belongs to ZF + AD and cannot be stated faithfully in Lean. What holds with choice is the case the
+  proof reduces to, a set with an analytic subset of the same dimension
+  (`exists_optimalHausdorffOracle_of_analytic_subset_sameDimension`).
+- **Lean (Corollary 16).** `IntegerGameDeterminacy`, `EuclideanDyadic.exists_positive_range_of_determinacy`
+  (`Optimal/DeterminedCoverGame.lean`), `exists_compact_dimH_gt_of_determinacy`, `exists_borel_subset_dimH_eq_of_determinacy`,
+  `stull_corollary16`, `stull_corollary16_empty_obstruction` (`Optimal/StullDeterminacy.lean`), with
+  `no_optimalHausdorffOracle_empty_euclidean` (`Optimal/DeterminacyConsequence.lean`).
 
 ### 7.2 Lemma 21: the product equivalence for an empty factor [false as printed]
 
@@ -898,6 +928,10 @@ intervals; no identification with the integer selector is asserted.
   Proposition 40 needs. Lean: `fiedlerStullTheorem43` assumes `Dim^A x < d + γ`. On every sufficiently late real teal
   interval `fs2309_lemma42` gives empty-advice recovery and the mixed distance lower bound under near-regularity
   alone.
+- **Observation 12 and equation (9)** are stated without a separate proof or inside a proof. `fiedlerStull2309_observation12`:
+  for `E` effectively compact relative to `A`, `Δ_x E` is effectively compact relative to `(A, x)`.
+  `fiedlerStull2309_equation9`: Lemma 22 with (C3) and symmetry of information gives
+  `K^{A,x}_r(|x − y|) ≥ K^A_r(y) − Σ_{Bad}(…) − εr` for `r` large, uniformly over good partitions. Proved in Lean.
 - **Lemma 41**: the constant `3 + ε` is loose; comparing `d_y r_i − ε r_i − (r_i − s)` with `2s + εs` gives
   `s ≥ (d_y − 1 − ε)/(1 + ε) · r_i`. The printed bound is weaker but true.
 - **Theorem 6**: the pin set `X` plays no role; the conclusion holds for every `x ∈ ℝ²` outside a set of dimension at
@@ -947,7 +981,7 @@ intervals; no identification with the integer selector is asserted.
   interval for fixed target and oracle and every `ε > 0`.
 - **Theorem 44 (= Theorem 7)**: the parameter `d_x` is only a witness for `dim_H X > 1`. Lean:
   `fiedlerStullTheorem7`, with no hypothesis beyond the printed ones.
-- **Theorem 43 [proved in Lean with a strict pin margin and with a unit-increment pin; printed scope unresolved]**: the displayed conditions
+- **Theorem 43 [missing hypothesis `1 < d_x`; proved with it, with a unit-increment pin, and in a Lipschitz form at every pin dimension at least one]**: the displayed conditions
   do not state `d_x > 1`, which Proposition 40 and Lemma 42 use. Lean:
   `fiedlerStullTheorem43` fixes `d_x, d_y > 1`, chooses `γ > 0` before the points and the error, assumes
   `d_x ≤ dim^A(x) = d` and `Dim^A(x) < d + γ`, and gives the eventual lower rate and the dimension-one conclusion
@@ -969,6 +1003,20 @@ intervals; no identification with the integer selector is asserted.
   nor refuted. Two proof routes are known to fail there: the finite-window projection estimate for the actual
   same-circle competitors of Lemma 42 (bad windows can be realized by chords of one fixed pair), and a long-chord
   lower bound at every cap height; neither failure is a counterexample to the theorem.
+  A third statement needs neither the margin nor a profile hypothesis and is quantitative: there is `c`
+  depending only on `d_y` such that `dim^A(x) = d ≥ 1` and `Dim^A(x) < d + γ`, with the printed target,
+  direction and retention conditions, give `dim^{A,x}(|x − y|) ≥ 1 − c γ`
+  (`fiedlerStullDistance_lower_of_dimensionGap`, `EffectiveDimension/Distance/DimensionGapPinnedDistance.lean`).
+  A pin with that gap has unit-rate drawdown at most `θ q` for every `θ > γ`
+  (`boundedDrawdownProfile_of_dimensionGap`), which gives the projection row at every loss above `28 C₀ θ`
+  (`BoundedDrawdownProfile.projectionRowAt`), and Lemma 42 and the summation are run with the row at that one
+  loss (`fiedlerStullTealReconstruction_of_rowAt`, `fiedlerStull_conditional_of_rowAt`). The loss `c γ` is the
+  loss of the projection row, which the digit-mask example shows to be of the right order for the row itself;
+  whether the distance conclusion `= 1` holds for every small positive gap at pin dimension near one remains
+  open.
+  **Effect on the paper:** none. Theorem 43 is applied once, in the proof of Theorem 44 (the classical Theorem 7),
+  to pins of `X` with `1 < d_x < dim_H X`, where the margin holds; Theorem 7 is proved (`fiedlerStullTheorem7`). The
+  case without the margin is a strengthening that (C1) states by omission and the paper neither uses nor proves.
 - **Lemma 38**: the measure hypothesis (p. 28) uses `d`, then specifies `d_y > 1`, and restricts the `s`-dimensional
   measure to `Y`; the proof uses the same `s` for positive measure and for the target dimension. Write `s` throughout
   those three places and keep the independent pin cutoff `d_x > 1`.
@@ -1000,24 +1048,28 @@ intervals; no identification with the integer selector is asserted.
   `C`, a competitor `w` on the exact fibre at distance `2^(−k)`, `k > 1`, with `K₁(w) + C(log₂3 + 1) < K_k(x)`.
   Proved in Lean.
 
-### 9.9 Lemma 15: dependence of the logarithmic constant [gap; proved under the standard O-reading]
+### 9.9 Lemma 15: dependence of the logarithmic constant [gap; proved as printed]
 
 - **Printed.** The premises of Lemma 15 (p. 8) use ordinary complexity, with seed bound
   `K_r(y) ≤ (η + ε/2)r`. Competitors are distinct from `y`, at separation at least `2^(−r)`, inside the
-  open `2^(−t)` ball, and on the same distance circle. The conclusion uses `(A,x)` and has the error
-  `3εr + K(ε,η) + O(log r)`, read with an absolute logarithmic coefficient.
-- **Lean.** `fs2309_lemma15_ordinary_eventual` gives the inequality for `r ≥ N(ε)` with a logarithmic
-  coefficient independent of `ε` for fixed `A,x`. For each fixed positive `ε`, the conditional
-  self-complexity at the finitely many smaller scales is uniformly bounded in the target point by the
-  diagonal bound and the condition-precision increment estimate.
-  `fs2309_lemma15` thus gives the inequality for every `t < r`, uniformly in `y,η,r,t` for fixed
-  `A,x,ε`. Its coefficient may depend on all three.
-- **Status.** These versions are proved in Lean. Under the usual convention, where the constant in `O(log r)` may
-  depend on the fixed `A`, `x` and `ε`, `fs2309_lemma15` is the printed lemma. The separate `K(ε,η)` term suggests
-  an absolute coefficient; that stronger all-scale statement remains unproved and unrefuted. The existing recovery proof needs its logarithmic cap overhead to
-  be strictly less than `εr/2`; finite-scale absorption does not remove the dependence on `ε`.
-  The comparison between the separately chosen oracle machines and a uniform oracle machine also
-  has an oracle-dependent constant.
+  open `2^(−t)` ball, and on the same distance circle. The conclusion, after "Then for every oracle set
+  `A ⊆ N`", uses `(A,x)` and has the error `3εr + K(ε,η) + O(log r)`.
+- **Reading.** The paper states no "absolute" or "uniformly in" clause. The `O(log r)` stands inside the quantifier "for
+  every oracle set `A`", and the asymptotic variable is `r`. Its use, in the proof of Lemma 31
+  ("Let some small rational ε > 0 be given, and assume r_{i+1} is sufficiently large"), fixes a small rational `ε`
+  before the precision is taken large. Where the paper needs a quantity independent of `ε` it says so (the sentence
+  "the εx we need ... does not depend on ε", after Theorem 36's statement). The constant may therefore depend on the fixed
+  `A`, `x` and `ε`; `K(ε,η)` records one description charge of the decoder and is not an outer quantifier on the
+  remaining `O`. A coefficient independent of `A`, `x` and `ε` is a stronger, unprinted statement.
+- **Lean.** `fs2309_lemma15` has `∃ C` after `A, x, ε` and before `y, η, r, t`, for every `t < r`:
+  the printed inequality at all scales. `fs2309_lemma15_ordinary_eventual` gives it for `r ≥ N(ε)` with a
+  logarithmic constant independent of `ε` for fixed `A,x`. `fs2309_lemma15_logarithmic`
+  (`Distance/PinnedRecoveryLogarithm.lean`) gives the eventual form with the explicit coefficient `13` on
+  `log₂ r`, the linear term exactly `3εr`, and the parameter charge `K(ε,η)`; only the onset
+  depends on `A`, `x`, `ε`. Every machine-dependent cost (the joined-oracle simulation, the single decoder, the finite
+  refinement of the seed) is an additive constant, not a multiple of `log r`.
+- **Status.** Proved in Lean as printed. What remains outside the statement is a threshold uniform in `ε`: the first-hit
+  argument needs the logarithmic overhead strictly less than `εr/2`, which is a property of `r` relative to `ε`.
 
 ### 9.10 Lemma 22: the good-partition bound needs a large endpoint [false as printed]
 
@@ -1102,17 +1154,37 @@ annulus. The same domain applies to Lemma 29 of arXiv:2408.00889v2 (section 10.1
 
 ### 9.15 Theorem 37: the exceptional set in the positivity clause [false as printed]
 
-- **Printed.** The positivity conclusion of Theorem 37 (p. 28) is asserted for pins merely outside the support of the
-  measure.
+- **Printed.** For one Borel `G` with `dim_H G ≤ 2 − dim_H Y`, Theorem 37 (p. 28) requires positive radial length
+  for every `x ∉ spt μ`, and absolute continuity for every `x ∉ G`. Only the second clause excludes `G`.
 - **Problem.** The exceptional set `G` must also be excluded. Let `Y = {(u, uv) : 1 ≤ u ≤ 2, v ∈ K}`, where `K` is the
   quarter-scale Cantor set of dimension one half; `Y` is a compact slope sector of Hausdorff dimension `3/2`. The same
   supported nonzero probability has finite `d`-energy for every `1 < d < 3/2`. The origin is outside the support, yet
-  the radial image has zero `ℋ¹` measure.
-- **Repair.** There is a measurable exceptional set `G` of dimension at most `2 − dim_H Y`; outside `G` both absolute
-  continuity and positive `ℋ¹` measure of the deleted radial image hold under the same finite nonzero measure and
-  subcritical energy hypotheses.
-- **Lean.** `fs2309_theorem37_counterexample`, with the critical Cantor probability `fs2309_halfCantor_critical_measure`;
-  the corrected theorem is `fiedlerStullTheorem37`. Proved in Lean.
+  the radial image has zero `ℋ¹` measure. No choice of `G` can change this. Nor can choosing another measure on
+  `Y`: its support is contained in the closed sector, which omits the origin.
+- **Repair.** Replace `x ∉ spt μ` in the positivity clause by `x ∉ G`. The absolute-continuity clause holds as
+  printed, including for pins in the support outside `G`. Finite positive-exponent energy gives `μ{x} = 0`, so
+  removing the pin before pushing forward does not change the measure. Off the same Borel `G`, the deleted radial
+  image has positive `ℋ¹` measure.
+- **Lean.** `fs2309_theorem37_no_exceptional_set` refutes the conjunction using `fs2309_theorem37_counterexample`
+  and its Cantor probability `fs2309_halfCantor_critical_measure`. `fs2309_theorem37_absoluteContinuity` proves the
+  printed absolute-continuity clause for the punctured domain; `fiedlerStullTheorem37` proves the joint repair.
+
+### 9.16 Display (28): the rate `ρ` and the yellow length [false as printed without the case `ρ < 1`]
+
+- **Printed.** (p. 24) `K^{A,x}_r(|x − y|) ≥ max{L + ρ(r − L), dr − L} − εr`, with `ρ = d(2D − d − 1)/(D² + D − Dd − 1)` and `L` the
+  total length of the yellow intervals of the partition of Section 4.3.
+- **Problem.** The chain before (28) gives `L + min{1, ρ}(r − L)`. (28) is stated after "Now assume we are not in the above case" and
+  uses `ρ < 1` ("the first term is increasing in `L` since we are considering the case where `ρ < 1`"). The case is not part of the
+  displayed inequality. For `1 < d ≤ D ≤ 2` the coefficient can exceed one, for example `d = 1.1`, `D = 1.2` gives `ρ = 33/32`; then
+  `L + ρ(r − L) > r` for every `L < r`, while `K^{A,x}_r(|x − y|) ≤ r + O(log r)`.
+- **Repair.** `min{1, ρ}` in place of `ρ`, which is the printed inequality in the case `ρ < 1`.
+- **Lean.** `fiedlerStull2309_equation28_capped` proves (28) with the exact rate `min{1, ρ}`, the printed `max`, and no slack parameter
+  (the slack of `fiedlerStull_theorem32_pair` is removed by letting it tend to zero). `fiedlerStull2309_equation28` proves (28) as
+  printed, with the uncapped `ρ`, for an existential yellow length `L` (the partition invariant does not name its partition): for
+  `ρ ≤ 1` it is the partition's `L`; for `ρ > 1` the witness `L = r` is used, which is not the partition's length.
+  `fiedlerStull2309_equation28_uncapped_obstruction` proves that for `ρ > 1` and any `δ > 0` the uncapped bound fails for every
+  `L ≤ (1 − δ)r` and large `r`, for every oracle and every real point; no instance of the hypotheses of Theorem 32 with `ρ > 1`
+  and a partition of this kind is constructed. Proved in Lean.
 
 ---
 
@@ -1120,7 +1192,8 @@ annulus. The same domain applies to Lemma 29 of arXiv:2408.00889v2 (section 10.1
 
 Theorem 11, read with its printed ratio hypothesis `t ≥ r/C`, is proved in Lean as `fiedlerStull2408_theorem11`
 (the Lean statement allows separate ratio and direction constants and does not need `dim^A(x) ≤ 1`), together with
-Lemma 16 (`fiedlerStull2408_lemma16`) and Proposition 17 (`fiedlerStull2408_proposition17`: for fixed `A`, `x`, slope,
+Lemma 16 (`fiedlerStull2408_lemma16`, and with independent centres for the projection scalar, the direction and the point
+`fiedlerStull2408_lemma16_separateCentres`) and Proposition 17 (`fiedlerStull2408_proposition17`: for fixed `A`, `x`, slope,
 direction constant and positive error, both the yellow and the teal conclusions hold for every sufficiently large real
 right endpoint). The entries below concern the printed statements and proofs.
 
@@ -1139,7 +1212,9 @@ in place of strict inequalities). Proved in Lean. The maxima in (17)–(18) (p. 
 endpoint `r_i`, not merely below the original `r`. The integer partition is built by `fs2408_partition_teal_step_exists`
 and `fs2408_partition_teal_step_at_endpoint` (with `fs2408_teal_condition_half`); `fiedlerStull2408_lemma27_selected`
 gives `(C − ε)b ≤ a` for every sufficiently large integer `b`, and `fiedlerStull2408_partition_sum` with
-`fiedlerStull2408_theorem31_slack` use it. For real greatest-crossing intervals, `fiedlerStull2408_lemma28_selected`
+`fiedlerStull2408_theorem31_slack` use it. For real greatest-crossing intervals, `fiedlerStull2408_lemma27_real` is Lemma 27
+(left endpoint at least `R`, conclusion `(C − ε)b ≤ a`), `fiedlerStull2408_equation19` states (19) and the teal property that
+Lemma 30 uses, `fiedlerStull2408_lemma28_selected`
 (the printed rational lower self-information rate minus `ε`, with the numerator at ceilings and division by `b − a`),
 `fiedlerStull2408_lemma30_selected` (empty-advice three-precision recovery and the mixed distance lower bound on the
 same real interval) and `fiedlerStull2408_teal_reconstruction_with_deficit` (advice paid, logarithmically relaxed
@@ -1175,7 +1250,7 @@ For `D = d ≤ 1` the bound has `α = d` and numerator and denominator both vani
 gives. Lean: `fiedlerStull2408Theorem2` (case `d < D`), `fiedlerStull2408Theorem2_regular` (case `dim_P E ≤ d`), `fiedlerStull2408Theorem35`,
 `fiedlerStull2408Corollary3`, `fiedlerStull2408Corollary36`.
 
-### 10.6 Proposition 38 and Lemma 20 [slip, gap; refuted direction-uniform form; pointwise form proved; fixed-parameter Lemma 20 proved]
+### 10.6 Proposition 38 and Lemma 20 [slip, gap; refuted direction-uniform form; pointwise form proved; Lemma 20 proved as printed]
 
 **Proposition 38** (direction-uniform reading false, proved in Lean; pointwise reading proved in Lean; repaired order proved).
 The first displayed strip is misprinted (the proof uses `(d_x − γ)s ≤ K_s^A(x) ≤ (d_x + γ)s`). The
@@ -1203,16 +1278,21 @@ slope gap and the loss.
   `fiedlerStullProposition38` proves the repaired order: choose `γ` after `C`, a positive rational slope and
   `ε > 0`, before `A`, `x` and the direction, uniformly in `d_x` above the slope. This suffices for the repaired Theorem 39.
 
-**Lemma 20** (proof gap; fixed-parameter form proved; constant uniform in `ε` open). Lemma 20's decoder tests candidates against the coarse distance `d` rather than the supplied approximation `p`, so the final closeness does not follow; a
-corrected search is used. The printed seed is `(η + ε/2)r`. With fixed `B,x,ε`, the recovery
+**Lemma 20** (proof gap; proved as printed). Lemma 20's decoder tests candidates against the coarse distance `d` rather than the supplied approximation `p`, so the final closeness does not follow; a
+corrected search is used. The printed seed is `(η + ε/2)r`. The statement (p. 16) reads "Suppose that `B`, `x, y`, ..., `σ`
+and `η, ε ∈ Q⁺` satisfy ... Then `K^{B,x}_{r,t}(y | y) ≤ K^{B,x}_{r,t}(|x − y| | y) + 3εr/σ + K(ε,η) + O(log r)`"
+with no independence clause. Its proof divides by the fixed slope inside `O(log r)`, takes `r` "sufficiently large" after
+comparing the overhead with `εr/2`, and its only use (Lemma 21) fixes a small rational `ε′` first. So the constant of
+`O(log r)` may depend on the fixed `B`, `x`, `ε`; `K(ε,η)` is one description charge. With fixed `B,x,ε`, the recovery
 bound with the printed linear coefficient `3ε/σ` and an additive `K(ε,η) + C log₂(r+2) + C` holds
 for all slopes, targets, `η` and integer `t<r`: `fiedlerStull_lemma20`. A uniform two-coordinate
 refinement bound handles small precisions and slopes `σ≤ε`; when `σ>ε`, the old logarithmic slope
-denominator is bounded by `1/ε`. This strengthens the fixed-target all-scale theorem
+denominator is bounded by `1/ε`. `pinnedRecovery_logarithmic_cost` (`Distance/PinnedRecoveryLogarithm.lean`) gives
+the eventual form with the explicit coefficient `13/σ` on `log₂ r`, for any oracle `O` computing `(B,x)` on both sides
+of the conclusion, with only the onset depending on `B`, `x`, `ε`. This strengthens the fixed-target all-scale theorem
 `Cholak.cholak_lemma9_at_points`; `Cholak.cholak_lemma9` instead puts the constant before the error too,
-with a threshold depending on `ε`. A constant uniform in `ε` at all scales is still unproved: the
-refined seed search needs logarithmic recoding overhead strictly smaller than `εr/2`. Failure of that
-argument is not a counterexample to the strict uniform version. The fixed-parameter recovery is proved in Lean.
+with a threshold depending on `ε`. An all-scale bound with an onset independent of `ε` is not part of the printed
+statement: the refined seed search needs logarithmic recoding overhead strictly smaller than `εr/2`. The recovery is proved in Lean.
 
 ### 10.7 Theorem 39: the far-chord bound [gap]
 
@@ -1231,7 +1311,11 @@ argument is not a counterexample to the strict uniform version. The fixed-parame
 
 - **Printed.** Theorem 40 (p. 33): "`X` is universal for pinned distances", with `dim_H(E) = dim_P(E)` and "the proof of
   Lemma 33 gives some `x` and `y` satisfying (C1)–(C3)". The same result announced as Theorem 4 (p. 4) says "weakly
-  universal", which is what the proof gives; the word in Theorem 40 is a slip.
+  universal", which is what the proof gives; the word in Theorem 40 is a slip. The paper defines the two words
+  separately (displays (3) and (4), repeated at the start of Section 6): "weakly universal" is the supremum identity,
+  "universal" asks for one `x ∈ X` with `dim_H Δ_x Y = min(dim_H Y, 1)`. So the statement as printed is the single-pin
+  one; the proof ends with "`sup_{x ∈ X} dim_H Δ_x(Y) ≥ σ`", Corollary 41 drawn from it says "weakly universal", and
+  Theorem 6 is introduced as the improvement to "universal".
 - **Problem.** The proof bounds `sup_{x ∈ X} dim_H Δ_x Y`, which is weak universality (as in the introduction), not attainment
   at one pin; the displayed hypothesis should say `X`, not `E`. Lemma 33 uses one exponent `s` for both measures, so it only
   gives `dim^A(x) ≥ s`, while Theorem 39 needs `Dim^A(x) − dim^A(x) < δ`, i.e. `dim^A(x) > dim_P X − δ`.
@@ -1262,8 +1346,42 @@ argument is not a counterexample to the strict uniform version. The fixed-parame
   most `1`, is open. Several natural strengthenings are obstructed on explicit examples, for instance spread-out pin laws
   need not exist on compact weakly regular pin sets with `t < d ≤ 2t`; these obstruct methods, and no geometric
   counterexample to attainment is known.
-- **Open.** The region `0 < t ≤ 1`, `t < d ≤ 2t` remains open after the cases above, including `t = 1` with
-  `1 < d ≤ 2`.
+- **Lean (single pin under non-coverability).** For measurable `X` with `dim_P X ≤ dim_H X` and analytic `Y`: for every
+  `a < min(dim_H Y, 1, dim_H X)` the pins with `dim_H Δ_x Y ≤ a` lie in one Borel subset of `X` of dimension below
+  `dim_H X` (`fiedlerStull2408_badPinStratum`; the subset is the pin sublevel of a compact subtarget, which is Borel by
+  `measurableSet_compact_pinnedDistance_dimH_lt`; the dimension drop is not uniform in `a`). Hence all pins with
+  `dim_H Δ_x Y < min(dim_H Y, 1, dim_H X)` lie in a countable union of Borel subsets of `X` of dimension below
+  `dim_H X` (`fiedlerStull2408_badPinCover`), and their set is `H^d`-null for `d = dim_H X`
+  (`fiedlerStull2408_badPins_hausdorffNull`). Consequently a pin with `dim_H Δ_x Y = min(dim_H Y, 1)` exists whenever `X`
+  is not covered by countably many Borel subsets of dimension below `dim_H X` (`fiedlerStull2408_commonPin_of_noCover`),
+  in particular when `H^d(X) > 0` (`fiedlerStull2408_commonPin_of_hausdorffPos`), with `min(dim_H Y, 1) ≤ dim_H X`.
+  This is a sufficient condition, not an implication of weak regularity: the exceptional set lies in the sigma-ideal
+  generated by Borel sets of dimension below `d`, not in a single such set. The diagonal over exponents does not close:
+  the dimension drop of the stratum tends to zero with the threshold.
+- **Lean (ranges with one pin).** For `dim_H Y = 0` every pin attains the value
+  (`dimH_pinnedDistanceSet_eq_of_dimH_eq_zero`). For analytic `Y` with `dim_H Y > 1` and `dim_P X = dim_H X > 1` a pin
+  exists (`fiedlerStull2408_commonPin_of_one_lt`, from `fiedlerStullTheorem7`; no measurability of `X`). A pin exists
+  in any `X` containing a Borel `Z` with `dim_P Z ≤ dim_H Z = d'`, `min(dim_H Y, 1) ≤ d'` and `H^{d'}(Z) > 0`
+  (`fiedlerStull2408_commonPin_of_subset_hausdorffPos`). Together: for Borel `X` with `dim_P X = dim_H X` and analytic
+  `Y` with `dim_H Y < dim_H X`, either one pin has `dim_H Δ_x Y = min(dim_H Y, 1)`, or `0 < dim_H Y ≤ 1` and `X` is
+  covered by countably many Borel subsets of dimension below `dim_H X`
+  (`fiedlerStull2408Theorem40_commonPin_or_cover`). Proved in Lean.
+- **Why the printed proof cannot give one pin in the remaining case.** With the oracle `A` of the proof fixed, a pin
+  usable at every accuracy needs `Dim^A(x) − dim^A(x)` below every tolerance. If `X = ∪ B_n` with `dim_H B_n < d`,
+  joining to `A` point-to-set oracles for the `B_n` gives `dim^A(x) < d` for every `x ∈ X`, while only
+  `Dim^A(x) ≤ d` is available; conversely, if `X` is not such a union, a pin with `dim^A(x) ≥ d` exists. So the
+  one-oracle argument reaches exactly the non-coverable case. Changing the oracle with the accuracy does not help: an
+  oracle only lowers complexity, so a pin whose complexity is constant along stretches `[r, λr]` of precisions keeps
+  `Dim^B(x) ≥ λ dim^B(x)` for every admissible `B`; weakly regular sets all of whose points are of this kind exist
+  (countable unions of digit sets with block structure, the ratios tending to one). Argued on paper.
+- **Effect on the paper:** none. Section 6 says so itself: "if `Y` has dimension at most 1, we can only achieve weak
+  universality. This is the content of the first subsection." Theorem 4, Corollary 5 and Corollary 41 are weak
+  universality and are proved (`fiedlerStull2408Theorem4`, `fiedlerStull2408Corollary41`); Theorem 6, the universal
+  statement for Ahlfors-David regular sets, has its own proof and is proved (`fiedlerStull2408Theorem6`).
+- **Beyond the paper.** The region `0 < t ≤ 1`, `t < d ≤ 2t` is not settled by the cases above, including `t = 1` with
+  `1 < d ≤ 2`; so does every weakly regular `X` that is a countable union of Borel sets of dimension below `d` (no
+  such `X` with every pin bad is known, and none is excluded). The single-pin form, which the paper's word "universal"
+  states but which the paper neither uses nor proves, is neither proved nor refuted there.
 
 ### 10.9 Corollary 41, definition (33), Theorem 43 [remark, slip]
 
@@ -1460,7 +1578,7 @@ through the constant `1 + 2/(s − η)` in the long regime.
 Lean: `fiedlerStullPropositionFour_ADRegular`, `fiedlerStullPropositionFour_weaklyRegular`; `fiedlerStullPropositionFour_weaklyRegular_exact`,
 `fiedlerStullTheoremTwentyOne_exact`. Proved in Lean, for the reading of the undefined notation given above.
 
-### 11.6 Proposition 20: the numerical loss [false as printed]
+### 11.6 Proposition 20: the numerical loss [false as printed with precision `r`; true and vacuous with the printed fixed `s`]
 
 - **Printed.** Hypothesis (3) (p. 19) uses a fixed real `s` as a precision index, and the dimension bound on p. 20
   contains a free `r`. The proof, and the application in Theorem 21, use precision `r` in (3) and a loss `25ε` in the
@@ -1474,6 +1592,10 @@ Lean: `fiedlerStullPropositionFour_ADRegular`, `fiedlerStullPropositionFour_weak
   dimension strip and eventual retention of `εr`. At each block endpoint `|φ − φ_a| ≤ 2^(−10000a)`, so the aligned block
   contributes only `O(2^(−10000a))` to the projection. Given the direction and the first `400a` bits of `u`, the projection
   is recovered to precision `10000a − O(1)`; its lower dimension is at most `1/25`, whereas the proposed bound is `3/4`.
+- **Literal reading.** If (3) is read with the printed fixed `s` (the ball of radius `2^(−s)`), the left side is one
+  finite number `M`, so (3) gives `K_r^A(x) ≤ M + εr` for large `r`; hence `Dim^A(x) ≤ ε`, with (1) `α ≤ 2ε`, and
+  `min{α,1} − 25εr ≤ 0` for every positive integer `r`. The statement is then true, with no direction hypothesis, and
+  vacuous as a claim about projections. It is not what the proof or Theorem 21 use.
 - **Repair.** Let the source tolerance depend on the bound on the ratio of the end to the start of each block and on the
   target dimension. This suffices for the use in Theorem 21.
 - **Lean.** `fiedlerStullPropositionTwenty_printedCoefficient_counterexample` constructs oracles `A`, `B`, a point `x` and a
@@ -1482,7 +1604,8 @@ Lean: `fiedlerStullPropositionFour_ADRegular`, `fiedlerStullPropositionFour_weak
   `fiedlerStullPropositionTwenty_dimension_strip` chooses a positive tolerance after the projection target and the ratio
   bound and before either oracle, the point or the direction, for the full dimension strip;
   `fiedlerStullPropositionTwenty_qualitative` and `fiedlerStullPropositionTwenty_slope` give the qualitative and slope
-  forms. Proved in Lean.
+  forms. `fiedlerStullPropositionTwenty_constant_precision` (`Projections/FiedlerStullRetentionPrecision.lean`)
+  proves the literal fixed-precision reading, for every positive integer `r`. Proved in Lean.
 
 
 ### 11.7 Lemma 14: threshold uniform in the additional oracle [slip; proved in the uniform oracle model]
@@ -1523,6 +1646,27 @@ Lean: `fiedlerStullPropositionFour_ADRegular`, `fiedlerStullPropositionFour_weak
 - **Lean.** `not_fiedlerStullLemma17Printed` refutes the literal statement
   `FiedlerStullLemma17Printed`; `fiedlerStull_lemma17_finite` proves the
   mixed-precision repair. Proved in Lean.
+
+### 11.9 Lemma 19: the deficit in condition (2) of `D_s(A)` [false as printed]
+
+- **Printed.** (p. 18) `e ∈ D_s(A)` if (1) `K^A_r(e) ≥ r − c log r_n` for `r ≤ r_n` and (2) `K^A_r(e) ≥ r − ⌊(1 − s)/s⌋ r_n − c log r`
+  for `⌊r_n/s⌋ ≤ r ≤ r_{n+1}`. Lemma 19: `D_s` has lower box dimension `s`, and for every countable sequence of oracles `A_i` some
+  `e ∈ D_s` lies in every `D_s(A_i)`.
+- **Problem.** The erased block of `d^s_θ` is `(r_n, ⌊r_n/s⌋]`, of length `⌊r_n/s⌋ − r_n`, and `K^A_{⌊r_n/s⌋}(e) ≈ r_n` for every
+  `e ∈ D_s`. The printed deficit `⌊(1 − s)/s⌋ r_n` equals the block length only if `(1 − s)/s` is an integer. With
+  `f = (1 − s)/s − ⌊(1 − s)/s⌋ > 0`, condition (2) at `r = ⌊r_n/s⌋` asks for `K^A_r(e) ≥ r_n(1 + f) − O(log r_n)`, which fails for every
+  `e ∈ D_s` relative to an oracle that lists the covers of `D_s` at the scales `⌊r_n/s⌋` (`2^(r_n + 3)` balls at each scale, and a table
+  oracle reads the entry from `r_n + 3` bits plus `O(log r_n)`). For `s = 2/5` the printed second sentence fails. The printed proof ends
+  with `r − (n − 1) r_n − O(log r)`, the estimate of Lemma 18. The first sentence, the lower box dimension `s`, is true.
+- **Repair.** Deficit `⌊r_n/s⌋ − r_n` in condition (2). For `s = 1/K` the two agree, and the printed statement holds.
+- **Lean.** `fiedlerStull_lemma19_printed_false` gives an oracle `A` with no `e ∈ D_s` in `D_s(A)` (printed definition
+  `FiedlerStullDsMember`); `not_fiedlerStull_lemma19_printed` is the failure of the printed second sentence for every `s` with
+  `(1 − s)/s` not an integer, and `not_fiedlerStull_lemma19_printed_twoFifths` the case `s = 2/5`. The repaired second sentence
+  (`FiedlerStullDsMemberRepaired`) is `fiedlerStull_lemma19_repaired`, with `HasLowerBoxDimension (fiedlerStullDs s) s`; the printed form for
+  `s = 1/K` is `fiedlerStull_lemma19_reciprocal`; `fiedlerStullDs_lowerBox` gives the lower box and Hausdorff dimension `s`. The set `ML` is defined as printed (`FiedlerStullML`, `K^A_r(θ) ≥ r − c log r` for every `r`, relative to an oracle `A`), and `D_0`, `D_s` are the printed sets
+  `fiedlerStullD0`, `fiedlerStullDs s`. Lemma 18 holds as printed: `fiedlerStull_lemma18`, and printed membership in `D_0(A)` implies the sparse direction profile used by Propositions 23 and 25 (`FiedlerStullD0Member.profile`). The second sentences of Theorems 21, 24, 26 hold
+  for the printed sets: `fiedlerStullTheoremTwentyOne_printedSet` (all `0 < s < 1`, through the repaired profile),
+  `fiedlerStullTheoremTwentyFour_printedSet`, `fiedlerStullTheoremTwentySix_printedSet`. Proved in Lean.
 
 ---
 
@@ -2259,7 +2403,7 @@ construction allows `h_{j+1} ≥ 2^{h_j}`. The weaker estimate is `stull2102_lem
   The logarithmic-estimate counterexample does not refute Lemma 11 under the printed ML-random hypothesis.
   Both the sharp bounds with that hypothesis and the counterexample under the weaker estimate are proved in Lean.
 
-### 22.3 Lemma 15 (p. 16): the quantifiers and the reciprocal [gap]
+### 22.3 Lemma 15, Propositions 17, 18, Lemma 19 (pp. 16–18): the quantifiers, the reciprocal, the near-target selection [gap; Proposition 18 and Lemma 19 false as printed]
 
 The displayed minimum binds `r` on the left and leaves it free on the right. The normalized complexity must be compared with
 `1 + s` at one precision in the selected block, and both the word and the precision must work for every extension. The indexed
@@ -2288,10 +2432,40 @@ bounds on the same selected stream for every fixed positive γ. This removes the
 construction. When a>1, `stull2102_reciprocal_word_downshift` identifies each normalized word with an actual shorter raw
 reciprocal word of the same total length (dyadic downshift just prepends zeros);
 `stull2102_firstHitting_raw_reciprocal_tail_of_one_lt` consequently proves the three estimates with the raw words in that slope range.
-For other slope ranges the exact raw-word decoder still needs a biased reciprocal inversion and a corresponding ordinate
-correction; arbitrary near-target-only selections are not asserted to satisfy Proposition 18. Proved in Lean (indexed and
-first-hitting normalized fixed-cut forms, and raw fixed-cut form for a>1; the general raw form remains open, and for
-0<a<1 the raw points already leave the prefix cell, see 22.5).
+For other slope ranges the raw construction with the crossing-rate selection is not claimed (for 0<a<1 the raw points leave the
+prefix cell, see 22.5); the three printed estimates are repaired by the normalized construction for every slope.
+
+**Propositions 17, 18 and Lemma 19 as printed.**
+
+- **Printed.** The construction takes, at every sufficiently large stage `j`, "such a binary string" `z` of length `h_j - s h_j`: any
+  string with the near-target property of Lemma 15, of the form `(*)`. Proposition 17 concludes `dim(x, ax+b) <= 1+s+γ` from the
+  near-target values. Proposition 18 (`h_j s < r <= h_j`) and Lemma 19 (`h_{j-1} < r <= s h_j`) conclude
+  `K_r(x, ax+b) >= (1+s-γ) r` at every precision of the range, for every rational `γ > 0` and every sufficiently large `j`; the
+  proof of Proposition 18 reads this off inequality (13), which holds at one precision only.
+- **Problem.** Proposition 17 needs only one near-target precision per stage and holds for every admissible choice
+  (`stull2102_proposition17_of_construction`, from `stull2102_proposition17_of_selected_precisions`). Proposition 18 and Lemma 19 are
+  false for an admissible choice. Take the tower `T_0 = 1`, `T_{k+1} = 2^(32 T_k)` and a line whose slope (fractional part) and
+  intercept both have binary digits zero on every `[8 T_k, 9 T_k)` (`stull2102_exists_gapped_parameters_shift`; the slope lies in
+  `(c, c+1)` for `c = 0` or `c = 1`, so both `a < 1` and `a > 1` occur; slope one itself is excluded in the high-dimensional case,
+  `stull2102_high_slope_ne_rational`). Their pair complexity is twice the number of kept digits up to a logarithm, so the pair has
+  dimension in `(1, 16/9]`, and every printed scale `h_j` (the least `h >= 2 h_{j-1}` with `K_h(a,b) <= (d + 2^-j) h`) lies within a few
+  percent of a gap end `9 T_k`, whence `h_{j+1} >= 2^(h_j)` from some index on
+  (`stull2102_printed_schedule_sparse`). With `s = 1/1024` an abscissa that is zero on `[floor(s h_j), h_j)` has the plane point at
+  precision `h_j + 1` within `h_j - 20` bits: the abscissa costs at most `s h_j`, the ordinate is a dyadic of `8 T_k + s h_j` digits
+  refined to precision `h_j` (`stull2102_gapped_cheap_pair`). The all-zero word is the string `x_0` of `(*)` and it has the near-target
+  property of Lemma 15: at the cut the cost is at least `(1+s) floor(s h_j)` up to a logarithm
+  (`stull2102_fixed_cut_full_copy_lower` on a full reciprocal copy within `2^-floor(s h_j)`), at `h_j` it is below the line, and the
+  cost is nondecreasing in the precision, so the first precision below the line is within a logarithm of it, uniformly over the
+  tail of the abscissa (`stull2102_gapped_stage_crossing`); the tolerance `r/j` is met since `j <= log h_j`
+  (`stull2102_gapped_zero_stages`). So Proposition 18 fails at `r = h_j` and Lemma 19 at `r = h_{j-1} + 1`, with `γ = s`, at every large
+  stage (`stull2102_proposition18_lemma19_false`; the source has bounded deficiency, printed (12)). The selection of Lemma 15 does
+  not determine the word: the proof of Lemma 15 (the minimum-rate crossing) and the printed statement differ.
+- **Repair.** Select the word by the crossing rate, as in the proof of Lemma 15. For the normalized reciprocal construction this
+  is `stull2102_firstHitting_fixed_cut_tail`, which also gives both lower bounds on the same stream, for every slope; on the same
+  line it is `stull2102_gapped_line_normalized_repair`. For the raw reciprocal words it is
+  `stull2102_firstHitting_raw_reciprocal_tail_of_one_lt` when `a > 1`; the raw words for `a <= 1` with the crossing-rate selection are
+  not claimed, and are not a printed statement. Proved in Lean (refutation for slopes in `(0,1)` and `(1,2)`, the repairs, and
+  Proposition 17 for every admissible choice).
 
 ### 22.4 Proposition 16(2) (pp. 16–17): a finite-scale counterexample [false as printed]
 
@@ -2391,6 +2565,8 @@ module path is the file path under the repository root with `/` replaced by `.` 
 | Declaration | Module |
 |---|---|
 | `Kolmogorov.LutzMayordomo.lutzMayordomo_lemma6_3` | `EffectiveDimension.SelfSimilar.GeometricPackingLemma` |
+| `Kolmogorov.PointToSet.BoundedDrawdownProfile` | `EffectiveDimension.Projections.BoundedDrawdownProjection` |
+| `Kolmogorov.PointToSet.BoundedDrawdownProfile.projectionRowAt` | `EffectiveDimension.Projections.BoundedDrawdownProjection` |
 | `Kolmogorov.PointToSet.CanonicalStoppingFamily` | `EffectiveDimension.SelfSimilar.SingletonStoppingCounterexample` |
 | `Kolmogorov.PointToSet.Cholak.Lemma1Printed` | `EffectiveDimension.Distance.CholakLemmaOneCounterexample` |
 | `Kolmogorov.PointToSet.Cholak.Theorem3` | `EffectiveDimension.Distance.CholakDefinitions` |
@@ -2421,14 +2597,21 @@ module path is the file path under the repository root with `/` replaced by `.` 
 | `Kolmogorov.PointToSet.ClosedDomainRepresentedIFSIn.ratios_computableIn_of_separated` | `EffectiveDimension.SelfSimilar.ClosedDomainComputable` |
 | `Kolmogorov.PointToSet.CsornyeiStullLemmaFourOnePrinted` | `EffectiveDimension.Projections.CsornyeiStullGoodPins` |
 | `Kolmogorov.PointToSet.DaviesData.dimH_proj_upper` | `EffectiveDimension.Optimal.DaviesTheorem25` |
+| `Kolmogorov.PointToSet.EuclideanDyadic.exists_positive_range_of_determinacy` | `EffectiveDimension.Optimal.DeterminedCoverGame` |
 | `Kolmogorov.PointToSet.FS2309FullPair` | `EffectiveDimension.Distance.FiedlerStullFullDimensionPairs` |
 | `Kolmogorov.PointToSet.FS2309GoodAllYellow` | `EffectiveDimension.Distance.FiedlerStullLemma35Deficit` |
 | `Kolmogorov.PointToSet.FS2309Lemma28SaturatedPinned` | `EffectiveDimension.Distance.FiedlerStullLemma28Pinned` |
 | `Kolmogorov.PointToSet.FS2309Lemma28SaturatedPrinted` | `EffectiveDimension.Distance.FiedlerStullLemma28Saturated` |
 | `Kolmogorov.PointToSet.FS2309Lemma35Printed` | `EffectiveDimension.Distance.FiedlerStullLemma35Counterexample` |
+| `Kolmogorov.PointToSet.FiedlerStullD0Member.profile` | `EffectiveDimension.Projections.FiedlerStullPrintedLemmas` |
+| `Kolmogorov.PointToSet.FiedlerStullDsMember` | `EffectiveDimension.Projections.FiedlerStullPrintedSets` |
+| `Kolmogorov.PointToSet.FiedlerStullDsMemberRepaired` | `EffectiveDimension.Projections.FiedlerStullPrintedSets` |
+| `Kolmogorov.PointToSet.FiedlerStullML` | `EffectiveDimension.Projections.FiedlerStullPrintedSets` |
+| `Kolmogorov.PointToSet.FiedlerStullProjectionRowAt` | `EffectiveDimension.Projections.BoundedDrawdownProjection` |
 | `Kolmogorov.PointToSet.FiedlerStullProposition38DirectionUniform` | `EffectiveDimension.Projections.FiedlerStullProjectionBlockCounterexample` |
 | `Kolmogorov.PointToSet.FiedlerStullProposition38DirectionUniformLiteralLog` | `EffectiveDimension.Projections.FiedlerStullProposition38Counterexample` |
 | `Kolmogorov.PointToSet.FiedlerStullTheoremTenBound` | `EffectiveDimension.Projections.FiedlerStullTheoremTenGrowth` |
+| `Kolmogorov.PointToSet.IntegerGameDeterminacy` | `EffectiveDimension.Optimal.DeterminedCoverGame` |
 | `Kolmogorov.PointToSet.IsAhlforsDavidRegular` | `EffectiveDimension.Distance.FiedlerStull2408ADRegular` |
 | `Kolmogorov.PointToSet.IsJumpOf` | `EffectiveDimension.Hyperspace.JumpScaleComparison` |
 | `Kolmogorov.PointToSet.IsRelativeMartinLofRandomReal.boundedPrecisionDeficiency` | `EffectiveDimension.Euclidean.RelativeMartinLofRandomReal` |
@@ -2454,6 +2637,7 @@ module path is the file path under the repository root with `/` replaced by `.` 
 | `Kolmogorov.PointToSet.OSWTheorem27Nonempty` | `EffectiveDimension.Geometry.OSWThm27Metric` |
 | `Kolmogorov.PointToSet.OSWTheorem27Printed` | `EffectiveDimension.Geometry.OSWThm27EmptySet` |
 | `Kolmogorov.PointToSet.OSWThm27NonemptyEstimate` | `EffectiveDimension.Geometry.OSWThm27Metric` |
+| `Kolmogorov.PointToSet.PinnedBallMassLowerSemicomputable.of_computable` | `EffectiveDimension.Distance.StullPinnedMeasureDeficit` |
 | `Kolmogorov.PointToSet.RenWangTheorem11Printed` | `EffectiveDimension.Distance.RenWangFurstenbergTheorems` |
 | `Kolmogorov.PointToSet.RenWangTheorem12Printed` | `EffectiveDimension.Distance.RenWangFurstenbergTheorems` |
 | `Kolmogorov.PointToSet.StullProjectionCutoffPrinted` | `EffectiveDimension.Distance.StullProjectionCutoffCounterexample` |
@@ -2464,6 +2648,7 @@ module path is the file path under the repository root with `/` replaced by `.` 
 | `Kolmogorov.PointToSet.anchoredHyperspace` | `EffectiveDimension.Hyperspace.AnchoredHyperspace` |
 | `Kolmogorov.PointToSet.billingsleyDimension_eq_lowerComplexityRate` | `EffectiveDimension.Dimension.BillingsleyEquality` |
 | `Kolmogorov.PointToSet.billingsleyStrongDimension_eq_upperComplexityRate` | `EffectiveDimension.Dimension.BillingsleyEquality` |
+| `Kolmogorov.PointToSet.boundedDrawdownProfile_of_dimensionGap` | `EffectiveDimension.Projections.BoundedDrawdownProjection` |
 | `Kolmogorov.PointToSet.capOracle_all_clauses` | `EffectiveDimension.UniformOracle.CapOracle` |
 | `Kolmogorov.PointToSet.capOracle_all_points_uniform_false` | `EffectiveDimension.UniformOracle.CapOracleUniformityCounterexample` |
 | `Kolmogorov.PointToSet.cholak_observation6` | `EffectiveDimension.Distance.CholakCircleObservations` |
@@ -2504,6 +2689,7 @@ module path is the file path under the repository root with `/` replaced by `.` 
 | `Kolmogorov.PointToSet.deltaCount_neg_le` | `EffectiveDimension.Geometry.DeltaSumDifferenceInequality` |
 | `Kolmogorov.PointToSet.deltaCount_sum_le` | `EffectiveDimension.Geometry.DeltaPluennecke` |
 | `Kolmogorov.PointToSet.dimH_lineFamilyParameters_le` | `EffectiveDimension.Distance.RenWangFurstenbergLines` |
+| `Kolmogorov.PointToSet.dimH_pinnedDistanceSet_eq_of_dimH_eq_zero` | `EffectiveDimension.Distance.FiedlerStullUniversalPinCases` |
 | `Kolmogorov.PointToSet.discreteReal_actualGaugePackingDimension_eq_zero` | `EffectiveDimension.Gauge.GaugedTricotLemma23` |
 | `Kolmogorov.PointToSet.discreteReal_gaugedUpperMinkowskiDimension_eq_top` | `EffectiveDimension.Gauge.GaugedTricotLemma23` |
 | `Kolmogorov.PointToSet.discreteReal_lemma23_counterexample` | `EffectiveDimension.Gauge.GaugedTricotLemma23` |
@@ -2515,10 +2701,12 @@ module path is the file path under the repository root with `/` replaced by `.` 
 | `Kolmogorov.PointToSet.euclideanPointOracle_le_conditionalUpperDimension` | `EffectiveDimension.Intersections.MixedChain` |
 | `Kolmogorov.PointToSet.euclideanProduct_dimension_lower_iff` | `EffectiveDimension.Products.ProductEmptyFactor` |
 | `Kolmogorov.PointToSet.euclideanRationalReportOuterMeasure_sound` | `EffectiveDimension.OuterMeasure.RationalEnumerationClass` |
+| `Kolmogorov.PointToSet.exists_borel_subset_dimH_eq_of_determinacy` | `EffectiveDimension.Optimal.StullDeterminacy` |
 | `Kolmogorov.PointToSet.exists_canonicalStoppingFamily_dyadicHalf` | `EffectiveDimension.SelfSimilar.StoppingFamilyExistence` |
 | `Kolmogorov.PointToSet.exists_canonicalStoppingFamily_of_computable_ratios` | `EffectiveDimension.SelfSimilar.StoppingFamilyExistence` |
 | `Kolmogorov.PointToSet.exists_canonicalStoppingFamily_of_separated` | `EffectiveDimension.SelfSimilar.StoppingFamilyExistence` |
 | `Kolmogorov.PointToSet.exists_cell_piece` | `EffectiveDimension.Distance.DeltaSetEnergy` |
+| `Kolmogorov.PointToSet.exists_compact_dimH_gt_of_determinacy` | `EffectiveDimension.Optimal.StullDeterminacy` |
 | `Kolmogorov.PointToSet.exists_complementaryLegalPoint_lemmas11_12` | `EffectiveDimension.Products.ComplementaryLegalPairComplexity` |
 | `Kolmogorov.PointToSet.exists_complementaryLegalWords_logarithmicRetention` | `EffectiveDimension.Products.ComplementaryLegalHistory` |
 | `Kolmogorov.PointToSet.exists_dirCube_le_volume_image` | `EffectiveDimension.Distance.CubeMarstrand` |
@@ -2553,12 +2741,17 @@ module path is the file path under the repository root with `/` replaced by `.` 
 | `Kolmogorov.PointToSet.factorialHyperspace_radiusPackingDimension_eq_one` | `EffectiveDimension.Hyperspace.FactorialRadiusPacking` |
 | `Kolmogorov.PointToSet.factorialProduct_actualGaugePackingDimension_eq_zero` | `EffectiveDimension.Gauge.LutzLutzMayordomoTheorem42PartOneCounterexample` |
 | `Kolmogorov.PointToSet.factorialProduct_one_le_radiusPackingDimension` | `EffectiveDimension.Gauge.LutzLutzMayordomoTheorem42PartOneRadiusPacking` |
+| `Kolmogorov.PointToSet.fiedlerStull2309_equation28` | `EffectiveDimension.Distance.FiedlerStullEquation28` |
+| `Kolmogorov.PointToSet.fiedlerStull2309_equation28_capped` | `EffectiveDimension.Distance.FiedlerStullEquation28` |
+| `Kolmogorov.PointToSet.fiedlerStull2309_equation28_uncapped_obstruction` | `EffectiveDimension.Distance.FiedlerStullEquation28` |
+| `Kolmogorov.PointToSet.fiedlerStull2309_equation9` | `EffectiveDimension.Distance.FiedlerStullPartitionDistanceBound` |
 | `Kolmogorov.PointToSet.fiedlerStull2309_lemma13` | `EffectiveDimension.Projections.FiedlerStullInformationLemmas` |
 | `Kolmogorov.PointToSet.fiedlerStull2309_lemma22` | `EffectiveDimension.Distance.FiedlerStullDistanceLemmas` |
 | `Kolmogorov.PointToSet.fiedlerStull2309_lemma27` | `EffectiveDimension.Distance.FiedlerStullYellowInformation` |
 | `Kolmogorov.PointToSet.fiedlerStull2309_lemma39` | `EffectiveDimension.Distance.FiedlerStullLemma39` |
 | `Kolmogorov.PointToSet.fiedlerStull2309_lemma39_of_effectivelyCompact` | `EffectiveDimension.Distance.FiedlerStullLemma39` |
 | `Kolmogorov.PointToSet.fiedlerStull2309_lemma39_of_measureOracle` | `EffectiveDimension.Distance.FiedlerStullHausdorffWitness` |
+| `Kolmogorov.PointToSet.fiedlerStull2309_observation12` | `EffectiveDimension.Distance.FiedlerStullPinnedCompactness` |
 | `Kolmogorov.PointToSet.fiedlerStull2408CapLong38` | `EffectiveDimension.Distance.FiedlerStull2408Theorem39` |
 | `Kolmogorov.PointToSet.fiedlerStull2408Corollary3` | `EffectiveDimension.Distance.FiedlerStull2408Theorem35` |
 | `Kolmogorov.PointToSet.fiedlerStull2408Corollary36` | `EffectiveDimension.Distance.FiedlerStull2408Theorem35` |
@@ -2572,15 +2765,25 @@ module path is the file path under the repository root with `/` replaced by `.` 
 | `Kolmogorov.PointToSet.fiedlerStull2408Theorem39` | `EffectiveDimension.Distance.FiedlerStull2408Theorem39` |
 | `Kolmogorov.PointToSet.fiedlerStull2408Theorem4` | `EffectiveDimension.Distance.FiedlerStull2408Theorem44` |
 | `Kolmogorov.PointToSet.fiedlerStull2408Theorem40` | `EffectiveDimension.Distance.FiedlerStull2408Theorem40` |
+| `Kolmogorov.PointToSet.fiedlerStull2408Theorem40_commonPin_or_cover` | `EffectiveDimension.Distance.FiedlerStullUniversalPinCases` |
 | `Kolmogorov.PointToSet.fiedlerStull2408Theorem40_pin` | `EffectiveDimension.Distance.FiedlerStull2408Theorem40` |
 | `Kolmogorov.PointToSet.fiedlerStull2408Theorem43` | `EffectiveDimension.Distance.FiedlerStull2408Theorem44` |
 | `Kolmogorov.PointToSet.fiedlerStull2408Theorem44` | `EffectiveDimension.Distance.FiedlerStull2408Theorem44` |
 | `Kolmogorov.PointToSet.fiedlerStull2408Theorem6` | `EffectiveDimension.Distance.FiedlerStull2408Theorem44` |
+| `Kolmogorov.PointToSet.fiedlerStull2408_badPinCover` | `EffectiveDimension.Distance.FiedlerStullPinStrata` |
+| `Kolmogorov.PointToSet.fiedlerStull2408_badPinStratum` | `EffectiveDimension.Distance.FiedlerStullPinStrata` |
+| `Kolmogorov.PointToSet.fiedlerStull2408_badPins_hausdorffNull` | `EffectiveDimension.Distance.FiedlerStullPinStrata` |
 | `Kolmogorov.PointToSet.fiedlerStull2408_closePair_profile` | `EffectiveDimension.Distance.FiedlerStull2408ClosePairWitness` |
 | `Kolmogorov.PointToSet.fiedlerStull2408_commonPin` | `EffectiveDimension.Distance.FiedlerStull2408Theorem44` |
+| `Kolmogorov.PointToSet.fiedlerStull2408_commonPin_of_hausdorffPos` | `EffectiveDimension.Distance.FiedlerStullPinStrata` |
+| `Kolmogorov.PointToSet.fiedlerStull2408_commonPin_of_noCover` | `EffectiveDimension.Distance.FiedlerStullPinStrata` |
+| `Kolmogorov.PointToSet.fiedlerStull2408_commonPin_of_one_lt` | `EffectiveDimension.Distance.FiedlerStullUniversalPinCases` |
+| `Kolmogorov.PointToSet.fiedlerStull2408_commonPin_of_subset_hausdorffPos` | `EffectiveDimension.Distance.FiedlerStullUniversalPinCases` |
+| `Kolmogorov.PointToSet.fiedlerStull2408_equation19` | `EffectiveDimension.Distance.FiedlerStull2408TealDistance` |
 | `Kolmogorov.PointToSet.fiedlerStull2408_goodPins_fixedOracle` | `EffectiveDimension.Distance.FiedlerStull2408Theorem44` |
 | `Kolmogorov.PointToSet.fiedlerStull2408_lemma12` | `EffectiveDimension.Projections.FiedlerStull2408Preliminaries` |
 | `Kolmogorov.PointToSet.fiedlerStull2408_lemma16` | `EffectiveDimension.Projections.FiedlerStullNormalLine` |
+| `Kolmogorov.PointToSet.fiedlerStull2408_lemma16_separateCentres` | `EffectiveDimension.Projections.FiedlerStull2408SeparateCentres` |
 | `Kolmogorov.PointToSet.fiedlerStull2408_lemma19_counterexample` | `EffectiveDimension.Distance.FiedlerStull2408ColourPartition` |
 | `Kolmogorov.PointToSet.fiedlerStull2408_lemma19_counterexample_slope_colours` | `EffectiveDimension.Distance.FiedlerStull2408SlopeColoursCounterexample` |
 | `Kolmogorov.PointToSet.fiedlerStull2408_lemma19_integer_profile` | `EffectiveDimension.Distance.FiedlerStull2408SlopeColours` |
@@ -2592,6 +2795,7 @@ module path is the file path under the repository root with `/` replaced by `.` 
 | `Kolmogorov.PointToSet.fiedlerStull2408_lemma23_finite_counterexample` | `EffectiveDimension.Distance.FiedlerStull2408GoodPartitionCounterexample` |
 | `Kolmogorov.PointToSet.fiedlerStull2408_lemma25` | `EffectiveDimension.Distance.FiedlerStull2408YellowGrowth` |
 | `Kolmogorov.PointToSet.fiedlerStull2408_lemma25_finite_counterexample` | `EffectiveDimension.Distance.FiedlerStull2408YellowCounterexample` |
+| `Kolmogorov.PointToSet.fiedlerStull2408_lemma27_real` | `EffectiveDimension.Distance.FiedlerStull2408TealGrowth` |
 | `Kolmogorov.PointToSet.fiedlerStull2408_lemma27_selected` | `EffectiveDimension.Distance.FiedlerStull2408SelectedTeal` |
 | `Kolmogorov.PointToSet.fiedlerStull2408_lemma28_selected` | `EffectiveDimension.Distance.FiedlerStull2408TealGrowth` |
 | `Kolmogorov.PointToSet.fiedlerStull2408_lemma29` | `EffectiveDimension.Distance.FiedlerStull2408ChordDomain` |
@@ -2612,8 +2816,12 @@ module path is the file path under the repository root with `/` replaced by `.` 
 | `Kolmogorov.PointToSet.fiedlerStull2408_weaklyRegular_lower` | `EffectiveDimension.Distance.FiedlerStull2408Theorem40` |
 | `Kolmogorov.PointToSet.fiedlerStullBeta_closed` | `EffectiveDimension.Distance.FiedlerStullTheorem32Algebra` |
 | `Kolmogorov.PointToSet.fiedlerStullCorollary33` | `EffectiveDimension.Distance.FiedlerStullTheorem32` |
+| `Kolmogorov.PointToSet.fiedlerStullD0` | `EffectiveDimension.Projections.FiedlerStullPrintedSets` |
+| `Kolmogorov.PointToSet.fiedlerStullDistance_lower_of_dimensionGap` | `EffectiveDimension.Distance.DimensionGapPinnedDistance` |
 | `Kolmogorov.PointToSet.fiedlerStullDistance_of_regularPin` | `EffectiveDimension.Distance.UnitIncrementPinnedDistance` |
 | `Kolmogorov.PointToSet.fiedlerStullDistance_of_unitIncrements` | `EffectiveDimension.Distance.UnitIncrementPinnedDistance` |
+| `Kolmogorov.PointToSet.fiedlerStullDs` | `EffectiveDimension.Projections.FiedlerStullPrintedSets` |
+| `Kolmogorov.PointToSet.fiedlerStullDs_lowerBox` | `EffectiveDimension.Projections.FiedlerStullPrintedLemmas` |
 | `Kolmogorov.PointToSet.fiedlerStullLemma14_uniformOracle` | `EffectiveDimension.Projections.FiedlerStullLemma14Uniform` |
 | `Kolmogorov.PointToSet.fiedlerStullLemma35` | `EffectiveDimension.Distance.FiedlerStullLemma35` |
 | `Kolmogorov.PointToSet.fiedlerStullLemma35_allYellow` | `EffectiveDimension.Distance.FiedlerStullLemma35` |
@@ -2632,10 +2840,12 @@ module path is the file path under the repository root with `/` replaced by `.` 
 | `Kolmogorov.PointToSet.fiedlerStullPropositionSix` | `EffectiveDimension.Projections.FiedlerStullPropositionSix` |
 | `Kolmogorov.PointToSet.fiedlerStullPropositionSix_dimension_obstruction` | `EffectiveDimension.Projections.FiedlerStullRegularFamilies` |
 | `Kolmogorov.PointToSet.fiedlerStullPropositionSix_exact` | `EffectiveDimension.Projections.FiedlerStullExactPadding` |
+| `Kolmogorov.PointToSet.fiedlerStullPropositionTwenty_constant_precision` | `EffectiveDimension.Projections.FiedlerStullRetentionPrecision` |
 | `Kolmogorov.PointToSet.fiedlerStullPropositionTwenty_dimension_strip` | `EffectiveDimension.Projections.FiedlerStullDimensionStrip` |
 | `Kolmogorov.PointToSet.fiedlerStullPropositionTwenty_printedCoefficient_counterexample` | `EffectiveDimension.Projections.FiedlerStullCoefficientCounterexample` |
 | `Kolmogorov.PointToSet.fiedlerStullPropositionTwenty_qualitative` | `EffectiveDimension.Projections.FiedlerStullWeakSparse` |
 | `Kolmogorov.PointToSet.fiedlerStullPropositionTwenty_slope` | `EffectiveDimension.Projections.FiedlerStullPropositionFour` |
+| `Kolmogorov.PointToSet.fiedlerStullTealReconstruction_of_rowAt` | `EffectiveDimension.Distance.SingleLossTealReconstruction` |
 | `Kolmogorov.PointToSet.fiedlerStullTheorem16` | `EffectiveDimension.Projections.FiedlerStullTheorem16` |
 | `Kolmogorov.PointToSet.fiedlerStullTheorem32` | `EffectiveDimension.Distance.FiedlerStullTheorem32` |
 | `Kolmogorov.PointToSet.fiedlerStullTheorem32_eq_one` | `EffectiveDimension.Distance.FiedlerStullTheorem32` |
@@ -2653,12 +2863,20 @@ module path is the file path under the repository root with `/` replaced by `.` 
 | `Kolmogorov.PointToSet.fiedlerStullTheoremTen_partitionInformation` | `EffectiveDimension.Projections.FiedlerStullTheoremTenPartition` |
 | `Kolmogorov.PointToSet.fiedlerStullTheoremTen_refutationPoint_no_growth` | `EffectiveDimension.Projections.FiedlerStullTheoremTenScope` |
 | `Kolmogorov.PointToSet.fiedlerStullTheoremTen_refutationPoint_not_growth` | `EffectiveDimension.Projections.FiedlerStullTheoremTenScope` |
+| `Kolmogorov.PointToSet.fiedlerStullTheoremTwentyFour_printedSet` | `EffectiveDimension.Projections.FiedlerStullPrintedLemmas` |
 | `Kolmogorov.PointToSet.fiedlerStullTheoremTwentyOne_exact` | `EffectiveDimension.Projections.FiedlerStullExactPadding` |
+| `Kolmogorov.PointToSet.fiedlerStullTheoremTwentyOne_printedSet` | `EffectiveDimension.Projections.FiedlerStullPrintedLemmas` |
+| `Kolmogorov.PointToSet.fiedlerStullTheoremTwentySix_printedSet` | `EffectiveDimension.Projections.FiedlerStullPrintedLemmas` |
 | `Kolmogorov.PointToSet.fiedlerStull_bound_continuousAt` | `EffectiveDimension.Distance.FiedlerStullTheorem32Algebra` |
+| `Kolmogorov.PointToSet.fiedlerStull_conditional_of_rowAt` | `EffectiveDimension.Distance.DimensionGapPinnedDistance` |
 | `Kolmogorov.PointToSet.fiedlerStull_greenPartition_sum` | `EffectiveDimension.Distance.FiedlerStullGreenPartition` |
 | `Kolmogorov.PointToSet.fiedlerStull_lemma15_approximateProjection` | `EffectiveDimension.Projections.FiedlerStullLemma15ApproximateProjection` |
 | `Kolmogorov.PointToSet.fiedlerStull_lemma15_printed_false` | `EffectiveDimension.Projections.FiedlerStullLemma15Printed` |
 | `Kolmogorov.PointToSet.fiedlerStull_lemma17_finite` | `EffectiveDimension.Projections.FiedlerStullLemma17Finite` |
+| `Kolmogorov.PointToSet.fiedlerStull_lemma18` | `EffectiveDimension.Projections.FiedlerStullPrintedLemmas` |
+| `Kolmogorov.PointToSet.fiedlerStull_lemma19_printed_false` | `EffectiveDimension.Projections.FiedlerStullPrintedCounterexample` |
+| `Kolmogorov.PointToSet.fiedlerStull_lemma19_reciprocal` | `EffectiveDimension.Projections.FiedlerStullPrintedLemmas` |
+| `Kolmogorov.PointToSet.fiedlerStull_lemma19_repaired` | `EffectiveDimension.Projections.FiedlerStullPrintedLemmas` |
 | `Kolmogorov.PointToSet.fiedlerStull_lemma20` | `EffectiveDimension.Distance.FiedlerStullLemma20` |
 | `Kolmogorov.PointToSet.fiedlerStull_lemma25_algebra` | `EffectiveDimension.Distance.FiedlerStullTheorem32Algebra` |
 | `Kolmogorov.PointToSet.fiedlerStull_lemma28_algebra` | `EffectiveDimension.Distance.FiedlerStullTheorem32Algebra` |
@@ -2667,6 +2885,7 @@ module path is the file path under the repository root with `/` replaced by `.` 
 | `Kolmogorov.PointToSet.fiedlerStull_projection_of_penultimateProfile` | `EffectiveDimension.Projections.FiedlerStullProposition38Pointwise` |
 | `Kolmogorov.PointToSet.fiedlerStull_projection_pointwise` | `EffectiveDimension.Projections.FiedlerStullProposition38Pointwise` |
 | `Kolmogorov.PointToSet.fiedlerStull_tealPartition_sum` | `EffectiveDimension.Distance.FiedlerStullTealPartition` |
+| `Kolmogorov.PointToSet.fiedlerStull_theorem32_pair` | `EffectiveDimension.Distance.FiedlerStullTheorem32` |
 | `Kolmogorov.PointToSet.fiedlerStull_theorem32_pair_oracle` | `EffectiveDimension.Distance.FiedlerStullTheorem32` |
 | `Kolmogorov.PointToSet.fiedlerStull_theorem36_yellow_profile` | `EffectiveDimension.Distance.FiedlerStullTheorem36Profile` |
 | `Kolmogorov.PointToSet.fiedlerStull_yellowPartition_sum` | `EffectiveDimension.Distance.FiedlerStullYellowPartition` |
@@ -2678,6 +2897,7 @@ module path is the file path under the repository root with `/` replaced by `.` 
 | `Kolmogorov.PointToSet.fs2309_lemma13_clamped_counterexample` | `EffectiveDimension.Projections.FiedlerStullCloseProjectionCounterexample` |
 | `Kolmogorov.PointToSet.fs2309_lemma14_counterexample` | `EffectiveDimension.UniformOracle.FiedlerStullSignedRemovalCounterexample` |
 | `Kolmogorov.PointToSet.fs2309_lemma15` | `EffectiveDimension.Distance.FiedlerStullLemma15` |
+| `Kolmogorov.PointToSet.fs2309_lemma15_logarithmic` | `EffectiveDimension.Distance.PinnedRecoveryLogarithm` |
 | `Kolmogorov.PointToSet.fs2309_lemma15_ordinary_eventual` | `EffectiveDimension.Distance.FiedlerStullLemma15Ordinary` |
 | `Kolmogorov.PointToSet.fs2309_lemma22_counterexample` | `EffectiveDimension.Distance.FiedlerStullLemma22Counterexample` |
 | `Kolmogorov.PointToSet.fs2309_lemma25` | `EffectiveDimension.Distance.FiedlerStullSelectedTealIntervals` |
@@ -2701,7 +2921,9 @@ module path is the file path under the repository root with `/` replaced by `.` 
 | `Kolmogorov.PointToSet.fs2309_theorem16_counterexample` | `EffectiveDimension.Projections.FiedlerStullTheorem16Counterexample` |
 | `Kolmogorov.PointToSet.fs2309_theorem1_counterexample` | `EffectiveDimension.Distance.FiedlerStullClassicalCounterexamples` |
 | `Kolmogorov.PointToSet.fs2309_theorem32_counterexample` | `EffectiveDimension.Distance.FiedlerStullEffectiveCounterexamples` |
+| `Kolmogorov.PointToSet.fs2309_theorem37_absoluteContinuity` | `EffectiveDimension.Distance.FiedlerStullRadialPins` |
 | `Kolmogorov.PointToSet.fs2309_theorem37_counterexample` | `EffectiveDimension.Distance.FiedlerStullRadialCounterexample` |
+| `Kolmogorov.PointToSet.fs2309_theorem37_no_exceptional_set` | `EffectiveDimension.Distance.FiedlerStullRadialPins` |
 | `Kolmogorov.PointToSet.fs2309_theorem5_counterexample` | `EffectiveDimension.Distance.FiedlerStullClassicalCounterexamples` |
 | `Kolmogorov.PointToSet.fs2408_lemma27_algebra` | `EffectiveDimension.Distance.FiedlerStull2408Theorem31Algebra` |
 | `Kolmogorov.PointToSet.fs2408_partition_teal_step_at_endpoint` | `EffectiveDimension.Distance.FiedlerStull2408Partition` |
@@ -2771,6 +2993,7 @@ module path is the file path under the repository root with `/` replaced by `.` 
 | `Kolmogorov.PointToSet.lutzStull_theorem9_singleScale_allCoords` | `EffectiveDimension.Projections.LutzStullSingleScaleAllCoords` |
 | `Kolmogorov.PointToSet.markerStageFrostmanFamily` | `EffectiveDimension.Distance.FiedlerStullMarkerTreeFamily` |
 | `Kolmogorov.PointToSet.marstrandDiskMixture` | `EffectiveDimension.Distance.SphereMarstrandCounterexample` |
+| `Kolmogorov.PointToSet.measurableSet_compact_pinnedDistance_dimH_lt` | `EffectiveDimension.Distance.FiedlerStullPinStrata` |
 | `Kolmogorov.PointToSet.mixed_ring_expansion_delta` | `EffectiveDimension.Geometry.MixedRingExpansion` |
 | `Kolmogorov.PointToSet.mixed_ring_expansion_printed` | `EffectiveDimension.Geometry.MixedRingExpansion` |
 | `Kolmogorov.PointToSet.movingDiracMass_no_accumulated_budget` | `EffectiveDimension.OuterMeasure.RationalEnumerationClass` |
@@ -2791,6 +3014,8 @@ module path is the file path under the repository root with `/` replaced by `.` 
 | `Kolmogorov.PointToSet.not_fiedlerStullProposition38DirectionUniform` | `EffectiveDimension.Projections.FiedlerStullProposition38Counterexample` |
 | `Kolmogorov.PointToSet.not_fiedlerStullProposition38DirectionUniformLiteralLog` | `EffectiveDimension.Projections.FiedlerStullProposition38Counterexample` |
 | `Kolmogorov.PointToSet.not_fiedlerStullTheoremTenPrinted` | `EffectiveDimension.Projections.FiedlerStullTheoremTenCounterexample` |
+| `Kolmogorov.PointToSet.not_fiedlerStull_lemma19_printed` | `EffectiveDimension.Projections.FiedlerStullPrintedCounterexample` |
+| `Kolmogorov.PointToSet.not_fiedlerStull_lemma19_printed_twoFifths` | `EffectiveDimension.Projections.FiedlerStullPrintedCounterexample` |
 | `Kolmogorov.PointToSet.not_lutzStullTheorem9PlanarPrinted` | `EffectiveDimension.Projections.LutzStullTheorem9UniformCounterexample` |
 | `Kolmogorov.PointToSet.not_optimalHausdorffOracle_empty` | `EffectiveDimension.Projections.OptimalHausdorffOracle` |
 | `Kolmogorov.PointToSet.not_sphereMarstrand_upper_bound` | `EffectiveDimension.Distance.SphereMarstrandCounterexample` |
@@ -2869,6 +3094,7 @@ module path is the file path under the repository root with `/` replaced by `.` 
 | `Kolmogorov.PointToSet.pinned28Lemma31_of_projection` | `EffectiveDimension.Distance.PinnedLemma31Circle` |
 | `Kolmogorov.PointToSet.pinnedLemma29_at_points_ordinary` | `EffectiveDimension.Distance.PinnedLemma29Ordinary` |
 | `Kolmogorov.PointToSet.pinnedLemma29_bounded` | `EffectiveDimension.Distance.PinnedLemma29Bounded` |
+| `Kolmogorov.PointToSet.pinnedRecovery_logarithmic_cost` | `EffectiveDimension.Distance.PinnedRecoveryLogarithm` |
 | `Kolmogorov.PointToSet.pinned_constantSignQuarterTurn_chord_counterexample` | `EffectiveDimension.Distance.PinnedTheorem28PrintedProofExamples` |
 | `Kolmogorov.PointToSet.pinned_equation47_arithmetic` | `EffectiveDimension.Distance.PinnedTheorem28PrintedProofExamples` |
 | `Kolmogorov.PointToSet.pinned_exact_radius_nearby` | `EffectiveDimension.Distance.PinnedGeometry` |
@@ -2919,6 +3145,7 @@ module path is the file path under the repository root with `/` replaced by `.` 
 | `Kolmogorov.PointToSet.stronglyFiniteOuterMeasure_singletonDomination` | `EffectiveDimension.OuterMeasure.SingletonDomination` |
 | `Kolmogorov.PointToSet.stull2102_exists_even_firstHitting` | `EffectiveDimension.Spectrum.StullEvenFirstHitting` |
 | `Kolmogorov.PointToSet.stull2102_exists_firstHittingSchedule` | `EffectiveDimension.Spectrum.StullInitialBlock` |
+| `Kolmogorov.PointToSet.stull2102_exists_gapped_parameters_shift` | `EffectiveDimension.Spectrum.StullGappedParameters` |
 | `Kolmogorov.PointToSet.stull2102_exists_parameters_near` | `EffectiveDimension.Spectrum.StullFirstScaleGeometry` |
 | `Kolmogorov.PointToSet.stull2102_exists_zero_prefix_filler` | `EffectiveDimension.Spectrum.StullInitialBlock` |
 | `Kolmogorov.PointToSet.stull2102_firstHitting_fixed_cut_tail` | `EffectiveDimension.Spectrum.StullFixedCutFirstHitting` |
@@ -2928,7 +3155,12 @@ module path is the file path under the repository root with `/` replaced by `.` 
 | `Kolmogorov.PointToSet.stull2102_fixed_cut_rate_encoding` | `EffectiveDimension.Spectrum.StullFixedCutStream` |
 | `Kolmogorov.PointToSet.stull2102_fixed_cut_selected_stream` | `EffectiveDimension.Spectrum.StullFixedCutStream` |
 | `Kolmogorov.PointToSet.stull2102_fixed_cut_selection` | `EffectiveDimension.Spectrum.StullFixedCutSelection` |
+| `Kolmogorov.PointToSet.stull2102_gapped_cheap_pair` | `EffectiveDimension.Spectrum.StullGappedOrdinate` |
+| `Kolmogorov.PointToSet.stull2102_gapped_line_normalized_repair` | `EffectiveDimension.Spectrum.StullGappedCounterexample` |
+| `Kolmogorov.PointToSet.stull2102_gapped_stage_crossing` | `EffectiveDimension.Spectrum.StullGappedCrossing` |
+| `Kolmogorov.PointToSet.stull2102_gapped_zero_stages` | `EffectiveDimension.Spectrum.StullGappedStage` |
 | `Kolmogorov.PointToSet.stull2102_halfRate_endpoint_selection` | `EffectiveDimension.Spectrum.StullHalfRateSelection` |
+| `Kolmogorov.PointToSet.stull2102_high_slope_ne_rational` | `EffectiveDimension.Spectrum.StullGappedParameters` |
 | `Kolmogorov.PointToSet.stull2102_lemma10_all_stages` | `EffectiveDimension.Spectrum.StullSeparatedCopyLemmas` |
 | `Kolmogorov.PointToSet.stull2102_lemma11` | `EffectiveDimension.Spectrum.StullFreshInformation` |
 | `Kolmogorov.PointToSet.stull2102_lemma11_all_stages` | `EffectiveDimension.Spectrum.StullRandomBlockStages` |
@@ -2946,9 +3178,13 @@ module path is the file path under the repository root with `/` replaced by `.` 
 | `Kolmogorov.PointToSet.stull2102_lemma6` | `EffectiveDimension.Line.Stull2102LocalizedEnumeration` |
 | `Kolmogorov.PointToSet.stull2102_lemma6_uniform` | `EffectiveDimension.Line.Stull2102LocalizedEnumeration` |
 | `Kolmogorov.PointToSet.stull2102_low_copy_rule_inconsistent` | `EffectiveDimension.Spectrum.StullCopyRuleCounterexample` |
+| `Kolmogorov.PointToSet.stull2102_printed_schedule_sparse` | `EffectiveDimension.Spectrum.StullGappedWindows` |
 | `Kolmogorov.PointToSet.stull2102_proposition16` | `EffectiveDimension.Spectrum.StullFreshInformation` |
 | `Kolmogorov.PointToSet.stull2102_proposition16_selected_counterexample` | `EffectiveDimension.Spectrum.StullSelectedFiniteScaleCounterexample` |
 | `Kolmogorov.PointToSet.stull2102_proposition16_two_false` | `EffectiveDimension.Spectrum.StullFiniteScaleCounterexamples` |
+| `Kolmogorov.PointToSet.stull2102_proposition17_of_construction` | `EffectiveDimension.Spectrum.StullGappedCounterexample` |
+| `Kolmogorov.PointToSet.stull2102_proposition17_of_selected_precisions` | `EffectiveDimension.Spectrum.StullSelectedUpperDimension` |
+| `Kolmogorov.PointToSet.stull2102_proposition18_lemma19_false` | `EffectiveDimension.Spectrum.StullGappedCounterexample` |
 | `Kolmogorov.PointToSet.stull2102_rawReciprocalShift_not_forall_mem_prefixCell_of_lt_one` | `EffectiveDimension.Spectrum.StullRawReciprocalSubunitShift` |
 | `Kolmogorov.PointToSet.stull2102_rawReciprocalShift_not_mem_prefixCell` | `EffectiveDimension.Spectrum.StullReciprocalEstimates` |
 | `Kolmogorov.PointToSet.stull2102_rawReciprocalShift_not_mem_prefixCell_of_le_pow` | `EffectiveDimension.Spectrum.StullRawReciprocalSubunitShift` |
@@ -2962,6 +3198,7 @@ module path is the file path under the repository root with `/` replaced by `.` 
 | `Kolmogorov.PointToSet.stullPinned_lemma36_circle` | `EffectiveDimension.Distance.StullPinnedDirectionDeficit` |
 | `Kolmogorov.PointToSet.stullPinned_lemma36_measure` | `EffectiveDimension.Distance.StullPinnedMeasureDeficit` |
 | `Kolmogorov.PointToSet.stullPinned_lemmaThirty_compactOracleCounterexample` | `EffectiveDimension.Distance.StullPinnedCompactOracleCounterexample` |
+| `Kolmogorov.PointToSet.stullPinned_measureDeficit_ae` | `EffectiveDimension.Distance.StullPinnedMeasureDeficit` |
 | `Kolmogorov.PointToSet.stullPinned_measureOracle_lemmaThirty` | `EffectiveDimension.Distance.StullPinnedMeasureDeficit` |
 | `Kolmogorov.PointToSet.stullPinned_measureOracle_lemmaThirtyThree` | `EffectiveDimension.Distance.StullPinnedMeasureDeficit` |
 | `Kolmogorov.PointToSet.stullProjectionUniform_allPoints` | `EffectiveDimension.Projections.UniformProjectionIntegerDichotomy` |
@@ -2970,6 +3207,8 @@ module path is the file path under the repository root with `/` replaced by `.` 
 | `Kolmogorov.PointToSet.stullTheorem28` | `EffectiveDimension.Distance.StullPinnedDistance` |
 | `Kolmogorov.PointToSet.stullTheoremOne` | `EffectiveDimension.Distance.StullPinnedDistance` |
 | `Kolmogorov.PointToSet.stullZeroRun_precision_upper` | `EffectiveDimension.Spectrum.StullZeroRunUpper` |
+| `Kolmogorov.PointToSet.stull_corollary16` | `EffectiveDimension.Optimal.StullDeterminacy` |
+| `Kolmogorov.PointToSet.stull_corollary16_empty_obstruction` | `EffectiveDimension.Optimal.StullDeterminacy` |
 | `Kolmogorov.PointToSet.stull_exists_direction_printed_randomness` | `EffectiveDimension.Distance.StullProjectionCutoffCounterexample` |
 | `Kolmogorov.PointToSet.stull_lemma15` | `EffectiveDimension.Projections.StullOptimalHausdorffOracleLemmas15And17` |
 | `Kolmogorov.PointToSet.stull_lemma15_printed_false` | `EffectiveDimension.Projections.StullOptimalHausdorffOracleLemmas15And17` |

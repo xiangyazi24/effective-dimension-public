@@ -436,6 +436,26 @@ theorem fiedlerStull2408_lemma28_selected
     _ ≤ f b - f a - (ε / 2) * (b - a) := sub_le_sub_right hProfile _
     _ ≤ finiteFibreConditionCost A y y j i := hCost
 
+/-- **Fiedler–Stull (arXiv:2408.00889v2), Lemma 27**, for the real partition of Section 4.1.
+For every `ε > 0` there is a threshold `R`, depending only on the oracle and the target,
+such that every selected teal interval `[a, b]` (`FS2408SelectedTeal`: the right endpoint
+chosen by the greatest crossings of (17) and (18)) with left endpoint `a ≥ R` satisfies
+`a ≥ (c - ε) b`, where `c = (α - σ) σ / (α D + α σ - 2 σ²)` (`fs2408C`). -/
+theorem fiedlerStull2408_lemma27_real
+    (A : Set ℕ) (y : PlanePoint) {σ D : ℝ}
+    (hσ : 0 < σ) (hσ1 : σ ≤ 1) (hσD : σ < D)
+    (hdy : ENNReal.ofReal σ ≤
+      (staticPointDimensions (euclideanPresentation 2) A y).1)
+    (hDy : (staticPointDimensions (euclideanPresentation 2) A y).2 ≤
+      ENNReal.ofReal D) :
+    ∀ ε : ℝ, 0 < ε → ∃ R : ℕ, ∀ a b : ℝ, (R : ℝ) ≤ a →
+      FS2408SelectedTeal (rinterpolate (pinnedDistancePrecisionProfile A y))
+        σ D a b →
+      (fs2408C σ D - ε) * b ≤ a := by
+  intro ε hε
+  obtain ⟨R, hR⟩ := selected_teal_ratio A y hσ hσ1 hσD hdy hDy ε hε
+  exact ⟨R, fun a b ha hsel => hR a b (ha.trans hsel.2.1.le) hsel⟩
+
 end
 
 end Kolmogorov.PointToSet
